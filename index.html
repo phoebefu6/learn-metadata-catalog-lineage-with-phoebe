@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="A catalog as a product: owners, definitions, lineage and the open tools that hold them. Find out what breaks before you change it, and get people to look in the catalog first. Six sessions, a constructed grocery chain, and a blast-radius bench computed in your browser. Free, by Phoebe Fu.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Learn Metadata, Catalog &amp; Lineage with Phoebe">
+<meta property="og:description" content="One column rename truly hits 39 assets. Parsed lineage shows 64 percent of them; table level adds 19 false alarms; 4 stay invisible at every rung. Measured live on a 108-asset graph.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-metadata-catalog-lineage-with-phoebe/">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-metadata-catalog-lineage-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Learn Metadata, Catalog &amp; Lineage with Phoebe">
+<meta name="twitter:description" content="Owners, a glossary, lineage and a blast-radius bench: what breaks before you change it.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-metadata-catalog-lineage-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Learn Metadata, Catalog &amp; Lineage with Phoebe</title>
+<link rel="stylesheet" href="assets/style.css?v=2">
+<style>
+  .stats-row { display: flex; gap: 2.4rem; margin-top: 1.5rem; flex-wrap: wrap; }
+  .stat b { display: block; font-size: 2.1rem; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: .72rem; opacity: 1; text-transform: uppercase; letter-spacing: .09em; font-weight: 600; }
+  .course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+  .course-card {
+    border: 1px solid var(--hairline);
+    border-top: 4px solid var(--diff, var(--indigo));
+    border-radius: var(--radius);
+    padding: 1.2rem 1.3rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    text-decoration: none;
+    color: var(--ink);
+    background: #fff;
+    transition: box-shadow .15s ease, border-color .15s ease, transform .15s ease;
+    position: relative;
+  }
+  .course-card:hover { border-color: var(--indigo-soft); border-top-color: var(--diff, var(--indigo)); box-shadow: 0 8px 28px rgba(var(--shadow-rgb),.16); transform: translateY(-3px); }
+  .course-card .cicon { font-size: 1.7rem; line-height: 1; }
+  .course-card .cnum { font-size: .72rem; font-weight: 700; color: var(--indigo); text-transform: uppercase; letter-spacing: .1em; }
+  .course-card h3 { font-size: 1.05rem; font-weight: 800; line-height: 1.3; }
+  .course-card p { font-size: .85rem; color: var(--muted); flex: 1; }
+  .course-card .meta { display: flex; gap: .4rem; flex-wrap: wrap; }
+  .diff-legend { display: flex; gap: 1rem; margin-top: 1.6rem; font-size: .74rem; color: var(--muted); font-weight: 600; flex-wrap: wrap; }
+  .diff-legend i { display: inline-block; width: .85rem; height: .35rem; border-radius: 999px; margin-right: .35rem; vertical-align: middle; }
+  .paths { margin-top: 2.6rem; }
+  .paths h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: .3rem; }
+  .paths .plede { color: var(--muted); font-size: .92rem; margin-bottom: .8rem; }
+  .path { display: flex; gap: .55rem; align-items: center; padding: .75rem 0; border-bottom: .5px solid var(--hairline); flex-wrap: wrap; }
+  .path:last-child { border-bottom: none; }
+  .path b { min-width: 15.5rem; font-size: .9rem; }
+  .path .pstep { background: var(--indigo-50); color: var(--indigo-deep); border-radius: 999px; padding: .16rem .68rem; font-weight: 700; font-size: .8rem; text-decoration: none; transition: all .12s ease; }
+  .path .pstep:hover { background: var(--indigo); color: #fff; }
+  .path .parr { color: var(--muted); font-weight: 700; }
+  .mm-section { margin-top: 1.6rem; }
+  .mm-section h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: .2rem; }
+  .mm-section .mm-lede { color: var(--muted); font-size: .92rem; margin-bottom: .4rem; }
+  .mm-wrap { border: 1px solid var(--hairline); border-radius: var(--radius); background: linear-gradient(180deg,#fff,var(--indigo-50)); padding: .6rem; overflow-x: auto; }
+  .mm-svg { width: 100%; height: auto; display: block; max-width: 60rem; margin: 0 auto; min-width: 34rem; }
+  .mm-link { cursor: pointer; text-decoration: none; }
+  .mm-node rect { transition: opacity .15s ease, filter .15s ease; }
+  .mm-node text { pointer-events: none; }
+  .mm-link:hover .mm-node rect { filter: brightness(1.06); }
+  .mm-edge { transition: opacity .15s ease; }
+  .not-this { border: 1px solid var(--hairline); border-left: 4px solid var(--amber); border-radius: var(--radius); background: #fff; padding: 1.1rem 1.3rem; margin-top: 1.2rem; }
+  .not-this h3 { font-size: .95rem; font-weight: 800; margin-bottom: .5rem; }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn with Phoebe · Governance</div>
+    <h1>Learn <span class="accent">Metadata, Catalog &amp; Lineage</span> with Phoebe</h1>
+    <p class="sub">A catalog as a product: owners, definitions, lineage and the open tools that hold them. Find out what breaks before you change it, and get people to look in the catalog first. Six sessions follow one constructed grocery chain, Ferngrove Market, from three competing definitions of weekly sales to a 90-day adoption plan. The centre is a bench that walks a 108-asset lineage graph in your browser and puts two numbers side by side: what your catalog says a change will break, and what it truly will.</p>
+    <div class="stats-row">
+      <div class="stat"><b data-count="6">6</b><span>sessions</span></div>
+      <div class="stat"><b data-count="108">108</b><span>assets on the bench</span></div>
+      <div class="stat"><b data-count="39">39</b><span>truly hit by one rename</span></div>
+      <div class="stat"><b data-count="64">64</b><span>percent parsed lineage shows</span></div>
+      <div class="stat"><b data-count="45">45</b><span>min per session</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>The six sessions 🎯 <span style="font-size:.85rem;font-weight:600;color:var(--muted)">· from "can I trust this number?" to a catalog people open first</span></h2>
+      <p class="plede">The running case is <strong>Ferngrove Market</strong>, a constructed regional grocery chain: POS in every store, a loyalty app, a supplier feed, online orders, about 400 warehouse tables and 60 dashboards. Each session adds one piece to Ferngrove's catalog starter kit, and the last session scores it.</p>
+    </div>
+    <div class="course-grid">
+      <a class="course-card" href="courses/01-why-nobody-trusts-the-numbers.html" style="--diff:#34D399">
+        <span class="cicon">🧾</span>
+        <span class="cnum">Session 1 · foundations</span>
+        <h3>Why nobody trusts the numbers</h3>
+        <p>Technical, business and operational metadata, the four questions behind "can I use this?", three definitions of weekly sales and the rename that blanked the board pack. Build-along: the ownership map, table by table.</p>
+        <span class="meta"><span class="pill amber">▶ Start here</span></span>
+      </a>
+      <a class="course-card" href="courses/02-owners-stewards-and-a-glossary.html" style="--diff:#34D399">
+        <span class="cicon">📇</span>
+        <span class="cnum">Session 2 · foundations</span>
+        <h3>Owners, stewards and a glossary people use</h3>
+        <p>Owner, steward and custodian; glossary terms bound to columns with a reviewer; certification and tiers; and the argument nobody has settled, central or federated ownership. Build-along: five glossary terms.</p>
+        <span class="meta"><span class="pill">the glossary</span></span>
+      </a>
+      <a class="course-card" href="courses/03-lineage-the-graph-behind-the-dashboard.html" style="--diff:#FBBF24">
+        <span class="cicon">🕸️</span>
+        <span class="cnum">Session 3 · core</span>
+        <h3>Lineage: the graph behind every dashboard</h3>
+        <p>Table and column lineage; parsed, emitted and manual, and where each one lies; the OpenLineage run, job, dataset and facets. Build-along: map an order to a dashboard by hand, then write it as OpenLineage events.</p>
+        <span class="meta"><span class="pill">the lineage graph</span></span>
+      </a>
+      <a class="course-card" href="courses/04-the-blast-radius-bench.html" style="--diff:#FB923C">
+        <span class="cicon">🎛️</span>
+        <span class="cnum">Session 4 · bench night</span>
+        <h3>The bench: blast radius before the change</h3>
+        <p>A real graph walk over 108 assets: pick a column and a change, see what is reported against what truly breaks, rung by rung. Two traps fail in opposite directions. Build-along: a blast-radius report.</p>
+        <span class="meta"><span class="pill amber">★ the bench</span></span>
+      </a>
+      <a class="course-card" href="courses/05-openmetadata-vs-datahub.html" style="--diff:#FB923C">
+        <span class="cicon">🧰</span>
+        <span class="cnum">Session 5 · applied</span>
+        <h3>Open tools: OpenMetadata vs DataHub, and when to buy</h3>
+        <p>Both architectures side by side, how each captures lineage, glossary and ownership, managed and commercial options as a category. Build-along: score both against Ferngrove's checklist and write the decision note.</p>
+        <span class="meta"><span class="pill">the tool decision</span></span>
+      </a>
+      <a class="course-card" href="courses/06-the-first-place-people-look.html" style="--diff:#F87171">
+        <span class="cicon">🚪</span>
+        <span class="cnum">Session 6 · capstone</span>
+        <h3>Adoption: the first place people look</h3>
+        <p>The catalog as a product with users, embedded where they already work, measured by questions answered rather than assets listed. Capstone: Ferngrove's starter kit, scored, and a 90-day rollout plan.</p>
+        <span class="meta"><span class="pill amber">🔒 final scorecard</span></span>
+      </a>
+    </div>
+    <div class="diff-legend">
+      <span><i style="background:#34D399"></i>foundations</span>
+      <span><i style="background:#FBBF24"></i>core</span>
+      <span><i style="background:#FB923C"></i>bench and applied</span>
+      <span><i style="background:#F87171"></i>capstone</span>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>Your passport 🎫</h2>
+      <p class="plede">Clear all three quiz questions in a session and it gets stamped. Six stamps means you can say who owns a number, what it means, where it comes from, what a change to it will break, which tool should hold all of that, and how to get people to look there first. Stamps live in this browser only.</p>
+    </div>
+    <div class="pp-strip"></div>
+  </section>
+
+  <section class="section">
+    <div class="not-this">
+      <h3>What this is not, so you land in the right place 🧭</h3>
+      <table class="clean">
+        <tr><th>If your question is</th><th>Go here instead</th></tr>
+        <tr><td>Which personal data do we hold, where, and on what legal basis?</td><td><a href="https://phoebefu6.github.io/learn-data-governance-with-phoebe/courses/03-know-your-data.html">Data Governance, session 3 ↗</a></td></tr>
+        <tr><td>Something already broke: what did it reach and how do we respond?</td><td><a href="https://phoebefu6.github.io/learn-data-observability-with-phoebe/courses/b7-lineage-blast-radius.html">Data Observability, builder session 7 ↗</a> and <a href="https://phoebefu6.github.io/learn-data-incident-response-with-phoebe/">Incident Response ↗</a></td></tr>
+        <tr><td>How do I write dbt models, tests, docs and exposures?</td><td><a href="https://phoebefu6.github.io/learn-analytics-engineering-with-phoebe/">Analytics Engineering ↗</a></td></tr>
+        <tr><td>How does one order travel from the till to a dashboard, in plain terms?</td><td><a href="https://phoebefu6.github.io/learn-data-pipelines-with-phoebe/courses/01-follow-the-order.html">Data Pipelines, session 1 ↗</a></td></tr>
+        <tr><td>Who is the DPO and what do governance roles mean in law?</td><td><a href="https://phoebefu6.github.io/learn-governance-101-with-phoebe/courses/a5-dpo-roles.html">Governance 101, session 5 ↗</a></td></tr>
+        <tr><td><strong>Our catalog exists but nobody trusts it, and I want to know what breaks before we change things.</strong></td><td><strong>you are in the right place</strong></td></tr>
+      </table>
+      <p style="margin-top:.7rem;font-size:.86rem;color:var(--muted)"><strong>The catalog as a product.</strong> Owners, definitions and lineage that answer a real user's question, a measured blast radius before every change, and the adoption work that makes the catalog the first place people look.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="paths">
+      <h2>Choose your path 🗺️</h2>
+      <p class="plede">One track, two kinds of reader. Every session works for both; these are the shortest routes to what each role needs first.</p>
+      <div class="path"><b>🧭 I decide what the catalog holds and who owns it</b>
+        <a class="pstep" href="courses/01-why-nobody-trusts-the-numbers.html">1</a><span class="parr">→</span>
+        <a class="pstep" href="courses/02-owners-stewards-and-a-glossary.html">2</a><span class="parr">→</span>
+        <a class="pstep" href="courses/04-the-blast-radius-bench.html">4</a><span class="parr">→</span>
+        <a class="pstep" href="courses/06-the-first-place-people-look.html">6</a>
+        <span style="font-size:.82rem;color:var(--muted)">data leads and governance owners: ownership, glossary, the cost of gaps, adoption</span>
+      </div>
+      <div class="path"><b>🛠️ I run the catalog and emit the lineage</b>
+        <a class="pstep" href="courses/01-why-nobody-trusts-the-numbers.html">1</a><span class="parr">→</span>
+        <a class="pstep" href="courses/03-lineage-the-graph-behind-the-dashboard.html">3</a><span class="parr">→</span>
+        <a class="pstep" href="courses/04-the-blast-radius-bench.html">4</a><span class="parr">→</span>
+        <a class="pstep" href="courses/05-openmetadata-vs-datahub.html">5</a>
+        <span style="font-size:.82rem;color:var(--muted)">data and analytics engineers: lineage capture, OpenLineage events, the tools</span>
+      </div>
+      <div class="path"><b>🎯 The whole starter kit</b>
+        <a class="pstep" href="courses/01-why-nobody-trusts-the-numbers.html">1</a><span class="parr">→</span>
+        <a class="pstep" href="courses/02-owners-stewards-and-a-glossary.html">2</a><span class="parr">→</span>
+        <a class="pstep" href="courses/03-lineage-the-graph-behind-the-dashboard.html">3</a><span class="parr">→</span>
+        <a class="pstep" href="courses/04-the-blast-radius-bench.html">4</a><span class="parr">→</span>
+        <a class="pstep" href="courses/05-openmetadata-vs-datahub.html">5</a><span class="parr">→</span>
+        <a class="pstep" href="courses/06-the-first-place-people-look.html">6</a>
+        <span style="font-size:.82rem;color:var(--muted)">ownership map, glossary, lineage graph, blast-radius report, tool decision, 90-day plan</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>What is honest here 🧾</h2>
+      <p class="plede">Ferngrove is invented, and every page that uses it says so. The tools and standards are real, read at their own documentation, and dated, because they move fast.</p>
+    </div>
+    <table class="clean">
+      <tr><th>Claim</th><th>Status</th></tr>
+      <tr><td>Ferngrove Market, its owners, definitions, dates and the 108-asset graph</td><td><strong>Constructed</strong> for these pages and labelled as such every time</td></tr>
+      <tr><td>Every number on the bench: truly hit, reported, missed, false alarms, owners, shares</td><td><strong>Really computed</strong> in your browser by two graph walks; a separate reference implementation reproduces every value</td></tr>
+      <tr><td>Which capture method (parsed, emitted, manual, none) sees each edge</td><td><strong>Simulated</strong> assignment, labelled on the bench; in your warehouse you would measure it</td></tr>
+      <tr><td>OpenLineage, OpenMetadata, DataHub, dbt and Marquez facts</td><td><strong>Read at each project's own documentation</strong> on 2026-11-16; versions change, so re-check before you rely on one</td></tr>
+      <tr><td>The business, technical and operational split</td><td><strong>Reported</strong> from study material on DAMA-DMBOK2; the book itself was not read</td></tr>
+      <tr><td>Catalog adoption statistics</td><td><strong>Not used.</strong> The ones that circulate carry no method; session 6 teaches you to measure your own</td></tr>
+    </table>
+  </section>
+
+  <section class="section mm-section">
+    <h2>The knowledge map 🧠</h2>
+    <p class="mm-lede">The whole catalog at a glance - hover a session to spotlight its concepts, click any node to jump in.</p>
+    <div class="mm-wrap"><div id="mindmap"></div></div>
+  </section>
+
+  <footer class="pagefoot">
+    <span>learn-metadata-catalog-lineage-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span>Neighbours on the shelf: <a href="https://phoebefu6.github.io/learn-data-governance-with-phoebe/">Data Governance ↗</a> &nbsp;·&nbsp; <a href="https://phoebefu6.github.io/learn-data-observability-with-phoebe/">Data Observability ↗</a> &nbsp;·&nbsp; <a href="https://phoebefu6.github.io/learn-analytics-engineering-with-phoebe/">Analytics Engineering ↗</a></span>
+  </footer>
+
+</main>
+
+<script>
+window.MINDMAP_DATA = {
+  "title": "Metadata,\nCatalog & Lineage",
+  "centerColor": "#3A062C",
+  "sessions": [
+    {
+      "label": "Why nobody\ntrusts it",
+      "href": "courses/01-why-nobody-trusts-the-numbers.html",
+      "color": "#34D399",
+      "concepts": [
+        {
+          "label": "Three kinds of metadata",
+          "href": "courses/01-why-nobody-trusts-the-numbers.html"
+        },
+        {
+          "label": "Can I use this number?",
+          "href": "courses/01-why-nobody-trusts-the-numbers.html"
+        },
+        {
+          "label": "The ownership map",
+          "href": "courses/01-why-nobody-trusts-the-numbers.html"
+        }
+      ]
+    },
+    {
+      "label": "Owners and\na glossary",
+      "href": "courses/02-owners-stewards-and-a-glossary.html",
+      "color": "#34D399",
+      "concepts": [
+        {
+          "label": "Owners and stewards",
+          "href": "courses/02-owners-stewards-and-a-glossary.html"
+        },
+        {
+          "label": "Terms bound to columns",
+          "href": "courses/02-owners-stewards-and-a-glossary.html"
+        },
+        {
+          "label": "Central vs federated",
+          "href": "courses/02-owners-stewards-and-a-glossary.html"
+        }
+      ]
+    },
+    {
+      "label": "Lineage,\nthe graph",
+      "href": "courses/03-lineage-the-graph-behind-the-dashboard.html",
+      "color": "#FBBF24",
+      "concepts": [
+        {
+          "label": "Table vs column lineage",
+          "href": "courses/03-lineage-the-graph-behind-the-dashboard.html"
+        },
+        {
+          "label": "Parsed, emitted, manual",
+          "href": "courses/03-lineage-the-graph-behind-the-dashboard.html"
+        },
+        {
+          "label": "OpenLineage run events",
+          "href": "courses/03-lineage-the-graph-behind-the-dashboard.html"
+        }
+      ]
+    },
+    {
+      "label": "Blast radius\nbench",
+      "href": "courses/04-the-blast-radius-bench.html",
+      "color": "#FB923C",
+      "concepts": [
+        {
+          "label": "Two walks, one graph",
+          "href": "courses/04-the-blast-radius-bench.html"
+        },
+        {
+          "label": "The lineage ladder",
+          "href": "courses/04-the-blast-radius-bench.html"
+        },
+        {
+          "label": "Two opposite traps",
+          "href": "courses/04-the-blast-radius-bench.html"
+        }
+      ]
+    },
+    {
+      "label": "OpenMetadata\nvs DataHub",
+      "href": "courses/05-openmetadata-vs-datahub.html",
+      "color": "#FB923C",
+      "concepts": [
+        {
+          "label": "Two architectures",
+          "href": "courses/05-openmetadata-vs-datahub.html"
+        },
+        {
+          "label": "Score the checklist",
+          "href": "courses/05-openmetadata-vs-datahub.html"
+        },
+        {
+          "label": "When to buy",
+          "href": "courses/05-openmetadata-vs-datahub.html"
+        }
+      ]
+    },
+    {
+      "label": "The first\nplace to look",
+      "href": "courses/06-the-first-place-people-look.html",
+      "color": "#F87171",
+      "concepts": [
+        {
+          "label": "A catalog with users",
+          "href": "courses/06-the-first-place-people-look.html"
+        },
+        {
+          "label": "Embed where they work",
+          "href": "courses/06-the-first-place-people-look.html"
+        },
+        {
+          "label": "The 90-day plan",
+          "href": "courses/06-the-first-place-people-look.html"
+        }
+      ]
+    }
+  ]
+};
+</script>
+<script src="assets/mindmap.js?v=1"></script>
+<script src="assets/app.js?v=1"></script>
+</body>
+</html>

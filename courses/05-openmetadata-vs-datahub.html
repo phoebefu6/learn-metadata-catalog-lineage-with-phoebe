@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 5 of 6. OpenMetadata and DataHub side by side: two architectures, how each takes parsed, emitted and manual lineage, and when a managed or commercial catalog is the better trade. Constructed Ferngrove grocery case.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Open tools: OpenMetadata vs DataHub, and when to buy - learn metadata, catalog and lineage with phoebe">
+<meta property="og:description" content="Session 5 of 6. Two open catalogs, one needs checklist, and a tool decision note where the tie-breaker is who runs what.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-metadata-catalog-lineage-with-phoebe/courses/05-openmetadata-vs-datahub.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-metadata-catalog-lineage-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Open tools: OpenMetadata vs DataHub, and when to buy - learn metadata, catalog and lineage with phoebe">
+<meta name="twitter:description" content="Session 5 of 6. Score two open catalogs against real needs, then decide who runs the stack.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-metadata-catalog-lineage-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 5 · Open tools: OpenMetadata vs DataHub, and when to buy - learn metadata, catalog and lineage with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=2">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-metadata-catalog-lineage-with-phoebe</a> / Session 5 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Metadata, Catalog &amp; Lineage with Phoebe · Session 5 of 6</div>
+    <h1>Open tools: OpenMetadata vs DataHub, and <span class="accent">when to buy</span></h1>
+    <p class="sub">Tool comparisons usually start with a feature grid and end with a vendor demo. Start somewhere else: with the needs you wrote down over four sessions, and with the question nobody puts on the grid, who will run this thing at 3am. Tonight we open the two leading open-source catalogs, look at how each one is built, check how each takes the three kinds of lineage, and place the managed and commercial options as a category. Then Ferngrove scores both and writes a decision note.</p>
+    <div class="chip-row">
+      <span class="chip level">🟠 Applied</span>
+      <span class="chip audience">Data leads and governance owners</span>
+      <span class="chip audience">Data and analytics engineers</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Two architectures, and the buy option</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: score both for Ferngrove</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Four artifacts are already on the table: an ownership map, a glossary, a lineage graph and a blast-radius report. Each one implied a requirement. The ownership map needs team owners and stewards. The glossary needs a reviewer. The lineage graph needs parsed, emitted and manual edges. The blast-radius report needs an API you can call from a pull request. Tonight those requirements become a checklist, and the checklist picks the tool, not the other way round.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = do it yourself</span>
+    </div>
+
+    <div class="callout example">
+      <span class="ex-pill">Constructed Ferngrove example</span>
+      <p><strong>Ferngrove Market</strong>, the invented grocery chain, has a small data platform team that already runs Airflow and does not run Kafka. It wants one catalog for about 400 tables and about 60 dashboards. The weights and scores on this page are constructed for the exercise; your numbers will differ.</p>
+    </div>
+
+    <div class="callout tip">
+      <p><strong>No install tonight.</strong> Everything below runs on paper and the published documentation. Running either tool's Docker quickstart is Self-study and needs a laptop with Docker. Versions as read on 2026-11-16: OpenMetadata 2.0.8 and DataHub v1.9.0, both Apache 2.0. Both shipped a release in the week these pages were written; re-check the release notes before relying on them.</p>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> Ferngrove's tool decision note: the decision, why, what would change it, and a review date. Plus a needs checklist you can reuse on any catalog, open or commercial, and the three things a two-week trial must prove before anyone signs.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers the architecture of each tool</span>
+      <h2>Two architectures</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Both tools ingest metadata, store it, index it for search and serve it through an API to a UI. The difference is the path a single change takes on the way through, and that path decides what your team has to keep running.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OpenMetadata on the left: sources, an ingestion framework under every connector, an API server as the central component, then MySQL or PostgreSQL storing entities as JSON documents and Elasticsearch or OpenSearch for search. DataHub on the right: sources pushed or pulled, ingestion in four modes, one metadata service GMS with REST and GraphQL, a document store in an RDBMS, a Metadata Change Log event over Kafka after each commit, then a search index and a graph index that answers lineage queries. Highlighted: the OpenMetadata API server and the DataHub change log and graph index, where the two shapes differ.">
+        <defs>
+          <filter id="s5aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="51" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s5aHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#540A40" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s5aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#24121E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s5aH { font: 800 12px Inter, sans-serif; fill: #24121E; }
+          .s5aL { font: 600 12px Inter, sans-serif; fill: #24121E; }
+          .s5aS { font: 400 11px Inter, sans-serif; fill: #5E4A58; }
+          .s5aB { font: 800 11px Inter, sans-serif; fill: #6A4A00; }
+          .s5aA { font: 700 11px Inter, sans-serif; fill: #540A40; }
+          .s5aN { font: 400 12px Inter, sans-serif; fill: #5E4A58; }
+        </style>
+
+        <text class="s5aH" x="30" y="24">WHERE ONE METADATA CHANGE GOES, IN EACH TOOL</text>
+        <text class="s5aA" x="40" y="50">OPENMETADATA 2.0.8</text>
+        <text class="s5aA" x="460" y="50">DATAHUB v1.9.0</text>
+
+        <g filter="url(#s5aSk)" fill="none" stroke="#24121E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="60" width="380" height="36" rx="8" transform="rotate(-0.4 230 78)" fill="url(#s5aHc)"/>
+          <rect x="40" y="116" width="380" height="42" rx="8" transform="rotate(0.3 230 137)" fill="#FFFFFF"/>
+          <rect x="40" y="178" width="380" height="42" rx="8" transform="rotate(-0.3 230 199)" fill="#F2D58A"/>
+          <rect x="40" y="248" width="180" height="60" rx="8" transform="rotate(0.6 130 278)" fill="#F8EEF4"/>
+          <rect x="240" y="248" width="180" height="60" rx="8" transform="rotate(-0.5 330 278)" fill="#FFFFFF"/>
+          <path d="M230 98 L230 112" marker-end="url(#s5aAr)"/>
+          <path d="M230 160 L230 174" marker-end="url(#s5aAr)"/>
+          <path d="M130 222 L130 244" marker-end="url(#s5aAr)"/>
+          <path d="M330 222 L330 244" marker-end="url(#s5aAr)"/>
+
+          <rect x="460" y="60" width="380" height="36" rx="8" transform="rotate(0.4 650 78)" fill="url(#s5aHc)"/>
+          <rect x="460" y="116" width="380" height="42" rx="8" transform="rotate(-0.3 650 137)" fill="#FFFFFF"/>
+          <rect x="460" y="178" width="380" height="42" rx="8" transform="rotate(0.3 650 199)" fill="#FFFFFF"/>
+          <rect x="460" y="248" width="180" height="60" rx="8" transform="rotate(-0.6 550 278)" fill="#F8EEF4"/>
+          <rect x="660" y="248" width="180" height="60" rx="8" transform="rotate(0.5 750 278)" fill="#F2D58A"/>
+          <rect x="460" y="332" width="180" height="46" rx="8" transform="rotate(0.5 550 355)" fill="#FFFFFF"/>
+          <rect x="660" y="332" width="180" height="46" rx="8" transform="rotate(-0.5 750 355)" fill="#F2D58A"/>
+          <path d="M650 98 L650 112" marker-end="url(#s5aAr)"/>
+          <path d="M650 160 L650 174" marker-end="url(#s5aAr)"/>
+          <path d="M550 222 L550 244" marker-end="url(#s5aAr)"/>
+          <path d="M750 222 L750 244" marker-end="url(#s5aAr)"/>
+          <path d="M710 310 C690 322 600 318 560 328" marker-end="url(#s5aAr)"/>
+          <path d="M760 310 L760 328" marker-end="url(#s5aAr)"/>
+          <rect x="770" y="226" width="24" height="15" rx="2" transform="rotate(-4 782 233)" fill="#FFFFFF"/>
+          <path d="M770 226 L782 235 L794 226"/>
+        </g>
+
+        <text class="s5aL" x="54" y="83">Sources: warehouse, dbt, BI, query logs</text>
+        <text class="s5aL" x="54" y="134">Ingestion framework under every connector</text>
+        <text class="s5aS" x="54" y="150">130+ connectors, project's claim; Airflow, reported</text>
+        <text class="s5aL" x="54" y="196">API server: the central component</text>
+        <text class="s5aB" x="54" y="212">the UI and every client go through it</text>
+        <text class="s5aL" x="54" y="270">MySQL or PostgreSQL</text>
+        <text class="s5aS" x="54" y="288">entities as JSON docs</text>
+        <text class="s5aL" x="254" y="270">Elasticsearch or</text>
+        <text class="s5aL" x="254" y="286">OpenSearch</text>
+        <text class="s5aS" x="254" y="300">search</text>
+        <text class="s5aS" x="54" y="346">To run: a database, a search cluster,</text>
+        <text class="s5aS" x="54" y="362">and Airflow for ingestion (reported)</text>
+
+        <text class="s5aL" x="474" y="83">Sources: pushed from jobs, or pulled</text>
+        <text class="s5aL" x="474" y="134">Ingestion: push, pull, sync and async</text>
+        <text class="s5aS" x="474" y="150">model: entities and aspects</text>
+        <text class="s5aL" x="474" y="196">GMS: one metadata service</text>
+        <text class="s5aS" x="474" y="212">REST and GraphQL APIs; the UI calls it</text>
+        <text class="s5aL" x="474" y="272">Document store</text>
+        <text class="s5aS" x="474" y="290">in an RDBMS</text>
+        <text class="s5aL" x="674" y="272">Metadata Change Log</text>
+        <text class="s5aB" x="674" y="290">over Kafka, per commit</text>
+        <text class="s5aL" x="474" y="354">Search index</text>
+        <text class="s5aS" x="474" y="370">find by name and term</text>
+        <text class="s5aL" x="674" y="354">Graph index</text>
+        <text class="s5aB" x="674" y="370">lineage queries go here</text>
+
+        <text class="s5aN" x="30" y="404">As read on 2026-11-16. Highlighted: where the two shapes differ. DataHub adds a Kafka log and a graph index.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the same four jobs, but DataHub puts an event log between a commit and its indexes, and that log runs on Kafka</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>OpenMetadata: a schema-first model behind one API<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>OpenMetadata defines its whole metadata model as JSON Schemas, and its entities are stored as JSON documents in a relational database, MySQL or PostgreSQL. Search runs on Elasticsearch or OpenSearch. The API server sits in the middle: the UI, the ingestion connectors and your own scripts all talk to it.</p>
+        <p>Every connector is built on one ingestion framework. The project's own README claims "130+ connectors"; that is a vendor claim, so count the ones you actually need rather than the total. Secondary sources report that ingestion runs on Airflow, which matters for a team that already runs Airflow and would rather not learn a new scheduler.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>DataHub: one service, a change log, two indexes<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>DataHub models metadata as entities made of aspects. One metadata service, GMS, serves REST and GraphQL APIs and writes to a document store in a relational database. After each committed change it emits a Metadata Change Log event over Kafka, and consumers of that log keep the search index and the graph index up to date. Lineage queries are answered by the graph index.</p>
+        <p>Ingestion supports "push, pull, asynchronous and synchronous models": a job can push its own metadata the moment it runs, or a connector can pull on a schedule. The price of the event log is that someone runs Kafka. For a team that already does, it is free; for a team that does not, it is a new system to run, patch and page someone for.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Running either one on your own laptop<span class="mini">20 min, after class</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Both projects publish a Docker quickstart. You need a laptop with Docker and enough memory for a database, a search cluster and, for DataHub, Kafka, all running at once. Follow the project's own quickstart page for the version you install, since the commands change between releases.</p>
+        <p>What to look at once it is up: load one dbt project, open one table's lineage, add one glossary term, and time how long each takes. That hour tells you more about the tool's shape than any comparison page, including this one.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The company behind the project changed its name.</strong> DataHub originated at LinkedIn. Acryl Data, the company that built the commercial offering around it, rebranded as DataHub in May 2025, and DataHub Cloud is now the commercial tier. OpenMetadata has the same shape: the open project, and Collate as the managed service. When you read documentation, check whether the page describes the open-source release or the managed one, because features differ between them.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers lineage capture, glossary, ownership and tiers in each tool</span>
+      <h2>What each does with Ferngrove's needs</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Session 3 named three ways lineage arrives: parsed from code, emitted by a running job, and added by a person. Session 4 showed that a catalog missing any one of them misses part of the blast radius. So the first test of a tool is not "does it have lineage" but "how does it take each kind".</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 368" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A matrix of three lineage classes by two tools, each cell naming the mechanism. Parsed: OpenMetadata uses Usage and Lineage workflows over query logs, view definitions and the dbt manifest; DataHub uses a SQL parser built on sqlglot, static table references only, and reads the dbt manifest. Emitted, highlighted for OpenMetadata: its OpenLineage connector consumes from Kafka or AWS Kinesis, plus a REST API; DataHub has a REST endpoint for OpenLineage events. Manual: both allow table and column lineage edits in the UI.">
+        <defs>
+          <filter id="s5bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="53" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s5bHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#540A40" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s5bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#24121E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s5bH { font: 800 12px Inter, sans-serif; fill: #24121E; }
+          .s5bL { font: 600 12px Inter, sans-serif; fill: #24121E; }
+          .s5bS { font: 400 11px Inter, sans-serif; fill: #5E4A58; }
+          .s5bB { font: 800 11px Inter, sans-serif; fill: #6A4A00; }
+          .s5bA { font: 700 11px Inter, sans-serif; fill: #540A40; }
+          .s5bN { font: 400 12px Inter, sans-serif; fill: #5E4A58; }
+        </style>
+
+        <text class="s5bH" x="30" y="24">THREE WAYS LINEAGE ARRIVES, AND HOW EACH TOOL TAKES IT</text>
+        <text class="s5bA" x="44" y="56">LINEAGE CLASS</text>
+        <text class="s5bA" x="244" y="56">OPENMETADATA</text>
+        <text class="s5bA" x="574" y="56">DATAHUB</text>
+
+        <g filter="url(#s5bSk)" fill="none" stroke="#24121E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="70" width="190" height="80" rx="8" transform="rotate(-0.5 125 110)" fill="url(#s5bHc)"/>
+          <rect x="230" y="70" width="320" height="80" rx="8" transform="rotate(0.3 390 110)" fill="#FFFFFF"/>
+          <rect x="560" y="70" width="290" height="80" rx="8" transform="rotate(-0.3 705 110)" fill="#FFFFFF"/>
+          <rect x="30" y="160" width="190" height="80" rx="8" transform="rotate(0.5 125 200)" fill="#F8EEF4"/>
+          <rect x="230" y="160" width="320" height="80" rx="8" transform="rotate(-0.3 390 200)" fill="#F2D58A"/>
+          <rect x="560" y="160" width="290" height="80" rx="8" transform="rotate(0.3 705 200)" fill="#FFFFFF"/>
+          <rect x="30" y="250" width="190" height="80" rx="8" transform="rotate(-0.4 125 290)" fill="#F8EEF4"/>
+          <rect x="230" y="250" width="320" height="80" rx="8" transform="rotate(0.3 390 290)" fill="#FFFFFF"/>
+          <rect x="560" y="250" width="290" height="80" rx="8" transform="rotate(-0.3 705 290)" fill="#FFFFFF"/>
+          <path d="M190 320 L206 304 L213 311 L197 327 Z"/>
+          <path d="M190 320 L187 329 L197 327"/>
+        </g>
+
+        <text class="s5bL" x="44" y="96">Parsed</text>
+        <text class="s5bS" x="44" y="114">read from SQL and</text>
+        <text class="s5bS" x="44" y="130">dbt artifacts</text>
+        <text class="s5bL" x="244" y="96">Usage and Lineage workflows</text>
+        <text class="s5bS" x="244" y="114">parse query logs; view lineage from view</text>
+        <text class="s5bS" x="244" y="130">definitions; dbt lineage from the manifest</text>
+        <text class="s5bL" x="574" y="96">SQL parser built on sqlglot</text>
+        <text class="s5bS" x="574" y="114">static table references only;</text>
+        <text class="s5bS" x="574" y="130">reads the dbt manifest too</text>
+
+        <text class="s5bL" x="44" y="186">Emitted</text>
+        <text class="s5bS" x="44" y="204">OpenLineage run events</text>
+        <text class="s5bS" x="44" y="220">sent by Spark, Airflow</text>
+        <text class="s5bL" x="244" y="186">OpenLineage connector</text>
+        <text class="s5bB" x="244" y="204">consumes from Kafka or AWS Kinesis,</text>
+        <text class="s5bB" x="244" y="220">plus a REST API that accepts events</text>
+        <text class="s5bL" x="574" y="186">REST endpoint for OpenLineage</text>
+        <text class="s5bS" x="574" y="204">jobs send their run events to it</text>
+
+        <text class="s5bL" x="44" y="276">Manual</text>
+        <text class="s5bS" x="44" y="294">a person adds the edge:</text>
+        <text class="s5bS" x="44" y="310">exports, sheets</text>
+        <text class="s5bL" x="244" y="276">Edit lineage in the UI</text>
+        <text class="s5bS" x="244" y="294">table and column level</text>
+        <text class="s5bL" x="574" y="276">Add or remove edges in the UI</text>
+        <text class="s5bS" x="574" y="294">table and column level</text>
+
+        <text class="s5bN" x="30" y="352">Not a score: each cell names the mechanism. Ferngrove runs no Kafka, so its emitted route is REST.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - both tools take all three classes; they differ in the pipe each class arrives through</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Lineage capture, class by class<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Parsed.</strong> OpenMetadata runs Usage and Lineage workflows that parse warehouse query logs, derives view lineage from view definitions, and reads dbt lineage from the manifest. DataHub's SQL parser is built on sqlglot and "generally only analyze[s] static table references"; it also reads the dbt manifest. The parser limits from session 3 (dynamic SQL, <code>SELECT *</code>, Python models) apply to any parser, so test them on your own SQL rather than trusting either README.</p>
+        <p><strong>Emitted.</strong> OpenMetadata's OpenLineage connector consumes events from Kafka or AWS Kinesis, and a REST API also accepts OpenLineage events. DataHub accepts OpenLineage events on a REST endpoint. For a team with no Kafka, both have a route; it is REST in both cases.</p>
+        <p><strong>Manual.</strong> Both let a person add or edit table and column lineage in the UI. That is how Ferngrove's finance workbook and board pack edges get recorded, the ones session 4 showed no parser will ever see.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Glossary, ownership, domains, tiers and certification<span class="mini">5 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <table class="clean">
+          <tr><th>Need</th><th>OpenMetadata</th><th>DataHub</th></tr>
+          <tr><td>Glossary workflow</td><td>Reviewers on a glossary: a new term shows as Draft until a reviewer approves; with no reviewers, terms are approved by default</td><td>Terms in term groups, with lifecycle stages Draft, In Review, Rejected, Published, Deprecated, Archived</td></tr>
+          <tr><td>Ownership</td><td>A team or multiple users can own an asset; team ownership recommended</td><td>Built-in types Technical Owner, Business Owner, Data Steward, None, plus custom types</td></tr>
+          <tr><td>Domains and data products</td><td>Domains (source-aligned, aggregate, consumer-aligned) and data products</td><td>Domains and data products, managed by a domain team</td></tr>
+          <tr><td>Tiers</td><td>Tier 1 (most important) to Tier 5</td><td>Not assessed in these pages</td></tr>
+          <tr><td>Certification</td><td>Gold, Silver, Bronze workflows documented on Collate's managed docs only; not confirmed on the open-source docs</td><td>Not assessed in these pages</td></tr>
+        </table>
+        <p>There is no winner in this table. The two tools have different shapes: OpenMetadata leans on teams and tiers, DataHub on typed ownership and an explicit term lifecycle. Which shape fits depends on how your organisation already assigns responsibility, which is session 2's question, not the tool's.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The default that skips the review.</strong> OpenMetadata's glossary documentation states that when a glossary has no reviewers, new terms are approved by default. That is a sensible default for a demo and a quiet risk in production: the three Ferngrove weekly sales terms from session 2 would go live with nobody signing them. Whatever tool you pick, check what happens when the reviewer field is empty.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers managed and commercial catalogs, build vs buy</span>
+      <h2>When to buy</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Open source is free to download and not free to run. Somewhere between "we have one engineer" and "we have a platform team" the arithmetic flips, and a managed or commercial catalog becomes the cheaper option. The question is not which vendor is best; it is which kind of option fits the team you have.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 392" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A decision tree with three questions and four outcomes. Does your data platform already ship a catalog that covers your sources? Yes leads to a platform-native catalog. No leads to: can your team run the stack, a database, search, Kafka or Airflow? Yes leads to self-hosted open source. No leads to: must the metadata model stay open so leaving later costs less? Yes leads to managed open source, no leads to a commercial catalog. Ferngrove, constructed, runs Airflow but not Kafka, and decides at the second question.">
+        <defs>
+          <filter id="s5cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="57" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s5cHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#540A40" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s5cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#24121E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s5cH { font: 800 12px Inter, sans-serif; fill: #24121E; }
+          .s5cL { font: 600 12px Inter, sans-serif; fill: #24121E; }
+          .s5cS { font: 400 11px Inter, sans-serif; fill: #5E4A58; }
+          .s5cB { font: 800 11px Inter, sans-serif; fill: #6A4A00; }
+          .s5cA { font: 700 11px Inter, sans-serif; fill: #540A40; }
+          .s5cN { font: 400 12px Inter, sans-serif; fill: #5E4A58; }
+        </style>
+
+        <text class="s5cH" x="30" y="24">BUILD OR BUY: THREE QUESTIONS, FOUR KINDS OF ANSWER</text>
+
+        <g filter="url(#s5cSk)" fill="none" stroke="#24121E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="44" width="320" height="58" rx="10" transform="rotate(-0.4 200 73)" fill="#FFFFFF"/>
+          <rect x="570" y="44" width="280" height="58" rx="10" transform="rotate(0.5 710 73)" fill="#F8EEF4"/>
+          <rect x="40" y="144" width="320" height="58" rx="10" transform="rotate(0.4 200 173)" fill="#F2D58A"/>
+          <rect x="570" y="144" width="280" height="58" rx="10" transform="rotate(-0.5 710 173)" fill="#F8EEF4"/>
+          <rect x="40" y="256" width="320" height="58" rx="10" transform="rotate(-0.3 200 285)" fill="#FFFFFF"/>
+          <rect x="570" y="236" width="280" height="50" rx="10" transform="rotate(0.5 710 261)" fill="#F8EEF4"/>
+          <rect x="570" y="300" width="280" height="50" rx="10" transform="rotate(-0.4 710 325)" fill="#F8EEF4"/>
+          <path d="M364 73 L566 73" marker-end="url(#s5cAr)"/>
+          <path d="M200 104 L200 140" marker-end="url(#s5cAr)"/>
+          <path d="M364 173 L566 173" marker-end="url(#s5cAr)"/>
+          <path d="M200 204 L200 252" marker-end="url(#s5cAr)"/>
+          <path d="M364 276 C450 276 480 262 566 262" marker-end="url(#s5cAr)"/>
+          <path d="M364 298 C450 298 480 326 566 326" marker-end="url(#s5cAr)"/>
+          <path d="M546 198 L550 207 L559 208 L552 214 L554 223 L546 218 L538 223 L540 214 L533 208 L542 207 Z"/>
+        </g>
+
+        <text class="s5cL" x="56" y="68">Does your data platform already ship a</text>
+        <text class="s5cL" x="56" y="86">catalog that covers your sources?</text>
+        <text class="s5cA" x="440" y="66">yes</text>
+        <text class="s5cA" x="210" y="126">no</text>
+        <text class="s5cL" x="586" y="68">Platform-native catalog</text>
+        <text class="s5cS" x="586" y="86">Unity Catalog, Glue, Knowledge Catalog</text>
+
+        <text class="s5cL" x="56" y="168">Can your team run the stack?</text>
+        <text class="s5cB" x="56" y="186">a database, search, Kafka or Airflow</text>
+        <text class="s5cA" x="440" y="166">yes</text>
+        <text class="s5cL" x="586" y="168">Self-host open source</text>
+        <text class="s5cS" x="586" y="186">OpenMetadata or DataHub, your own ops</text>
+        <text class="s5cS" x="376" y="196">Ferngrove, constructed:</text>
+        <text class="s5cS" x="376" y="212">runs Airflow, not Kafka</text>
+        <text class="s5cA" x="210" y="232">no</text>
+
+        <text class="s5cL" x="56" y="280">Must the metadata model stay open,</text>
+        <text class="s5cS" x="56" y="298">so leaving later costs less?</text>
+        <text class="s5cA" x="440" y="262">yes</text>
+        <text class="s5cA" x="440" y="324">no</text>
+        <text class="s5cL" x="586" y="258">Managed open source</text>
+        <text class="s5cS" x="586" y="275">Collate, DataHub Cloud</text>
+        <text class="s5cL" x="586" y="322">Commercial catalog</text>
+        <text class="s5cS" x="586" y="339">Atlan, Collibra, and others</text>
+
+        <text class="s5cN" x="30" y="376">Vendors in no order; each description is the vendor's own. Highlighted: where Ferngrove decides.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the open-or-closed question comes last; who runs the stack comes first</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The category, without a ranking<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Managed and commercial catalogs fall into three kinds. <strong>Managed open source</strong>: Collate runs OpenMetadata for you, and DataHub Cloud is the commercial tier of DataHub. <strong>Platform-native</strong>: Databricks Unity Catalog, Google Knowledge Catalog (formerly Dataplex Universal Catalog) and AWS Glue Data Catalog come with the platform you may already pay for. <strong>Commercial</strong>: Atlan and Collibra, among others, sell a catalog as their main product.</p>
+        <p>Each description here comes from the vendor's own page and is a vendor claim. No ranking is offered, because a ranking without your checklist is a ranking of someone else's needs. Analyst reports exist for that, and they score a different organisation than yours.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Four build-vs-buy factors, in the order to ask them<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <ol>
+          <li><strong>Who runs the stack.</strong> Self-hosting OpenMetadata means a database, a search cluster and, as reported, Airflow for ingestion. Self-hosting DataHub means a database, search and graph indexes, and Kafka. Count the pieces your team already runs and the ones it would have to learn.</li>
+          <li><strong>The connectors you need.</strong> Not the total on the README. List your warehouse, your BI tool, your orchestrator and your streaming jobs, and check each one by name.</li>
+          <li><strong>Whether your platform already ships a catalog.</strong> If most of your data lives in one platform with a native catalog, the open tools have to beat something you already pay for.</li>
+          <li><strong>Exit cost.</strong> An open metadata model and OpenLineage events lower it: lineage emitted as OpenLineage can be sent to a different catalog later without rewriting every job. Ask any vendor how you export glossary terms, owners and lineage edges, and in what format.</li>
+        </ol>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The category moves under you.</strong> Microsoft is consolidating Purview Unified Catalog governance into Microsoft Fabric. Its retirement notice puts Purview Unified Catalog in maintenance mode through 12 Nov 2027, with no new accounts. Whatever you choose, write the review date into the decision note, and treat exit cost as a real line, not a footnote.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Score both for Ferngrove, then write the note</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Five steps, no install. You turn four sessions of artifacts into a weighted needs checklist, score each tool only from what its documentation says, and find out where the decision actually gets made. The output is the fifth artifact of the starter kit: Ferngrove's tool decision note.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 404" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ferngrove's needs checklist as a sheet with eight weighted rows and two score columns, constructed. Parsed lineage 20: both 2. Accepts OpenLineage 15: both 2. Manual lineage edits 10: both 2. Glossary with a reviewer workflow 15: both 2. Team ownership and steward types 10: both 1. Domains and data products 5: both 2. The team can run the stack 15, highlighted: OpenMetadata 1, a new search cluster; DataHub 0, new Kafka and search. APIs for blast radius in pull requests 10: both 2. Totals of 200: OpenMetadata 175, DataHub 160. Without the run-the-stack row both total 160.">
+        <defs>
+          <filter id="s5dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="59" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s5dHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#540A40" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s5dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#24121E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s5dH { font: 800 12px Inter, sans-serif; fill: #24121E; }
+          .s5dL { font: 600 12px Inter, sans-serif; fill: #24121E; }
+          .s5dS { font: 400 11px Inter, sans-serif; fill: #5E4A58; }
+          .s5dB { font: 800 11px Inter, sans-serif; fill: #6A4A00; }
+          .s5dV { font: 800 18px Inter, sans-serif; fill: #3A062C; }
+          .s5dA { font: 700 11px Inter, sans-serif; fill: #540A40; }
+          .s5dN { font: 400 12px Inter, sans-serif; fill: #5E4A58; }
+        </style>
+
+        <text class="s5dH" x="30" y="24">FERNGROVE'S NEEDS CHECKLIST, SCORED FROM THE DOCS</text>
+
+        <g filter="url(#s5dSk)" fill="none" stroke="#24121E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="40" width="820" height="330" rx="6" transform="rotate(-0.2 440 205)" fill="#FFFFFF"/>
+          <rect x="32" y="42" width="816" height="30" rx="4" fill="#F8EEF4" stroke="none"/>
+          <rect x="34" y="266" width="812" height="30" rx="3" fill="#F2D58A" stroke="none"/>
+          <rect x="32" y="332" width="816" height="36" rx="4" fill="#F8EEF4" stroke="none"/>
+          <path d="M32 72 L848 72"/>
+          <path d="M32 104 L848 104" stroke="#D6C8D1"/>
+          <path d="M32 136 L848 136" stroke="#D6C8D1"/>
+          <path d="M32 168 L848 168" stroke="#D6C8D1"/>
+          <path d="M32 200 L848 200" stroke="#D6C8D1"/>
+          <path d="M32 232 L848 232" stroke="#D6C8D1"/>
+          <path d="M32 264 L848 264" stroke="#D6C8D1"/>
+          <path d="M32 296 L848 296" stroke="#D6C8D1"/>
+          <path d="M32 330 L848 330"/>
+          <path d="M470 42 L470 368"/>
+          <path d="M670 42 L670 368"/>
+          <path d="M812 14 L812 34 C812 42 826 42 826 34 L826 18 C826 12 818 12 818 18 L818 32"/>
+        </g>
+
+        <text class="s5dA" x="44" y="62">NEED (WEIGHT, CONSTRUCTED)</text>
+        <text class="s5dA" x="484" y="62">OPENMETADATA</text>
+        <text class="s5dA" x="684" y="62">DATAHUB</text>
+
+        <text class="s5dL" x="44" y="93">Parsed lineage: query logs and dbt (20)</text>
+        <text class="s5dS" x="484" y="93">2 · query-log workflows, dbt</text>
+        <text class="s5dS" x="684" y="93">2 · sqlglot parser, dbt</text>
+
+        <text class="s5dL" x="44" y="125">Accepts OpenLineage from Spark and Airflow (15)</text>
+        <text class="s5dS" x="484" y="125">2 · REST API (no Kafka)</text>
+        <text class="s5dS" x="684" y="125">2 · REST endpoint</text>
+
+        <text class="s5dL" x="44" y="157">Manual lineage edits for exports (10)</text>
+        <text class="s5dS" x="484" y="157">2 · UI edits</text>
+        <text class="s5dS" x="684" y="157">2 · UI edits</text>
+
+        <text class="s5dL" x="44" y="189">Glossary with a reviewer workflow (15)</text>
+        <text class="s5dS" x="484" y="189">2 · reviewers, Draft</text>
+        <text class="s5dS" x="684" y="189">2 · lifecycle stages</text>
+
+        <text class="s5dL" x="44" y="221">Team ownership and steward types (10)</text>
+        <text class="s5dS" x="484" y="221">1 · steward type unknown</text>
+        <text class="s5dS" x="684" y="221">1 · team owner unknown</text>
+
+        <text class="s5dL" x="44" y="253">Domains and data products (5)</text>
+        <text class="s5dS" x="484" y="253">2 · both documented</text>
+        <text class="s5dS" x="684" y="253">2 · both documented</text>
+
+        <text class="s5dL" x="44" y="285">The team can run the stack (15)</text>
+        <text class="s5dB" x="484" y="285">1 · new: a search cluster</text>
+        <text class="s5dB" x="684" y="285">0 · new: Kafka and search</text>
+
+        <text class="s5dL" x="44" y="317">APIs for blast radius in pull requests (10)</text>
+        <text class="s5dS" x="484" y="317">2 · REST API</text>
+        <text class="s5dS" x="684" y="317">2 · REST and GraphQL</text>
+
+        <text class="s5dL" x="44" y="356">Total, weight x score, out of 200</text>
+        <text class="s5dV" x="484" y="358">175</text>
+        <text class="s5dV" x="684" y="358">160</text>
+
+        <text class="s5dN" x="30" y="392">Constructed weights and scores; your numbers will differ. The capability rows tie at 160; row 7 decides.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - seven rows of capability come out level; the one row about your own team settles it</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Write the checklist from the artifacts you already have.</strong> Every need traces back to a session. If a need has no session behind it, ask why it is on the list. Weights sum to 100 and are a judgment call; write them before you read any vendor page, or the vendor page will write them for you.</p>
+        <div class="prompt-box good"><span class="label">★ Step 1 · Ferngrove's needs checklist (constructed weights)</span>need                                              weight  from
+1 parsed lineage from warehouse query logs and dbt    20    s3 graph
+2 accepts OpenLineage from Spark and Airflow          15    s3 event pair, s4 supplier case
+3 manual lineage edits for exports                    10    s1 board pack, s4 dark edges
+4 glossary with a reviewer workflow                   15    s2 glossary
+5 team ownership and steward types                    10    s1 ownership map, s2
+6 domains and data products                            5    s2
+7 the team can run the stack                          15    Ferngrove runs Airflow, not Kafka
+8 APIs to embed blast radius in pull requests         10    s4 report
+                                                     ----
+                                                      100</div>
+      </div>
+      <div class="step">
+        <p><strong>Score each tool 0, 1 or 2, only from documented capability.</strong> 2 means the documentation describes it and it fits; 1 means partly; 0 means not met as things stand. Anything the documentation does not settle is marked, not guessed.</p>
+        <div class="prompt-box good"><span class="label">★ Step 2 · scores, with the evidence and the unknowns</span>need  OpenMetadata                          DataHub
+1     2  query-log workflows, dbt manifest   2  sqlglot parser, dbt manifest
+2     2  REST API (connector wants Kafka     2  REST endpoint
+         or Kinesis; Ferngrove has neither)
+3     2  UI edits, table and column          2  UI edits, table and column
+4     2  reviewers, Draft until approved     2  Draft, In Review, Published ...
+5     1  team owners yes;                    1  Data Steward type yes;
+         steward type: unknown, test in        team as owner: unknown, test in
+         the trial                             the trial
+6     2  domains, data products              2  domains, data products
+7     1  new to run: a search cluster        0  new to run: Kafka and search
+         (Airflow fit is reported)
+8     2  REST API                            2  REST and GraphQL
+unknown for both: column-level lineage from Ferngrove's own query logs -&gt; test in the trial</div>
+      </div>
+      <div class="step">
+        <p><strong>Total both, and look at where the gap comes from.</strong> Multiply each score by its weight and add up. The worked result below is constructed; your numbers will differ.</p>
+        <div class="prompt-box good"><span class="label">★ Step 3 · the worked Ferngrove result (constructed)</span>                      OpenMetadata   DataHub
+capability rows 1-6, 8       160         160
+row 7 run the stack           15           0
+total, out of 200            175         160
+
+Read it: on capability the two land level. The whole gap is one row,
+who runs what. Your own checklist may land differently; when capability
+scores land close, the tie-breaker is operational.
+If Ferngrove ran Kafka already, row 7 would flip the other way.</div>
+      </div>
+      <div class="step">
+        <p><strong>List the three things a two-week trial must prove.</strong> Use the session 4 blast-radius report as the test case, because you already know the right answer for it.</p>
+        <div class="prompt-box good"><span class="label">★ Step 4 · the trial plan, two weeks</span>1. The rename of raw.pos_line_items.net_amount:
+   load the Ferngrove dbt project and query logs, add the two manual edges
+   (finance workbook, board pack), then ask the tool for the column-level
+   downstream. The bench said 39 truly hit. How many does the tool show,
+   and is the board pack among them?
+2. One OpenLineage START and COMPLETE pair from the Spark supplier job,
+   sent over REST, with no Kafka. Does the run land, with its columnLineage
+   facet, on the right datasets?
+3. One glossary term, Weekly sales (finance), goes from Draft to approved
+   by a named reviewer, and a pull-request check calls the API and prints
+   the owners to notify.</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the decision note.</strong> Four lines, one page, signed. The "what would change it" line is the one that saves the next team a year.</p>
+        <div class="prompt-box good"><span class="label">★ Step 5 · Ferngrove's tool decision note (constructed)</span>Decision:  trial OpenMetadata, self-hosted, for two weeks against the
+           three tests above; adopt if all three pass.
+Why:       capability scored level (160 each of 200 on rows 1-6, 8);
+           the team runs Airflow and not Kafka, so the stack it would
+           learn is smaller.
+What would change it:
+           - the team takes on Kafka for another reason
+           - a trial test fails on column-level lineage
+           - the cost of a managed option (Collate, DataHub Cloud) comes
+             in under the cost of running the stack ourselves
+Review date: six months after go-live, and on every major release.</div>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <p><strong>Score from documentation, then test the unknowns.</strong> A checklist that guesses its unknowns becomes a vendor demo with extra steps. Every "unknown: test in the trial" line is a reason to run the trial, and the session 4 report gives you a test case where you already know the answer.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 6</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Write your own needs checklist</strong> from the artifacts you built in sessions 1 to 4, weights summing to 100, before you open any vendor page.</li>
+      <li><strong>Score two tools against it</strong>, open or commercial, only from their documentation. Mark every gap "unknown: test in the trial" instead of guessing.</li>
+      <li><strong>Write row 7 honestly.</strong> List the components each option needs you to run, and next to each one, who on your team runs it today, if anyone.</li>
+      <li><strong>Draft your decision note</strong> with all four lines: decision, why, what would change it, review date. Show it to the person who would be paged when the catalog breaks.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and session 5 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · In DataHub's architecture, where do lineage queries go?</p>
+      <button class="qopt" type="button">A · The search index, the same one that answers "find a table"</button>
+      <button class="qopt" type="button">B · A graph index, kept up to date from the Metadata Change Log</button>
+      <button class="qopt" type="button">C · Straight to the document store in the relational database</button>
+      <button class="qopt" type="button">D · A Kafka topic that the UI reads directly</button>
+      <p class="qwhy">DataHub's documentation routes lineage queries to a graph index. After each committed change, GMS emits a Metadata Change Log event over Kafka, and that log keeps the search and graph indexes current. Kafka carries the change; it is not where queries are answered.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">2 · OpenMetadata's OpenLineage connector consumes events from which transport?</p>
+      <button class="qopt" type="button">A · A nightly drop of JSON files in object storage</button>
+      <button class="qopt" type="button">B · Airflow task logs, read after each run</button>
+      <button class="qopt" type="button">C · Kafka or AWS Kinesis, with a REST API as the other route in</button>
+      <button class="qopt" type="button">D · GraphQL subscriptions only</button>
+      <p class="qwhy">The connector reads OpenLineage events from Kafka or AWS Kinesis, and a REST API also accepts them. That is why Ferngrove, with no Kafka, scores the REST route: same events, a different pipe.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · A team runs Airflow but no Kafka. Which build-vs-buy question matters most?</p>
+      <button class="qopt" type="button">A · How many connectors each project's README claims</button>
+      <button class="qopt" type="button">B · Which vendor tops this year's analyst ranking</button>
+      <button class="qopt" type="button">C · Whether the glossary can hold emoji in term names</button>
+      <button class="qopt" type="button">D · Who will run the stack: the database, the search cluster, and Kafka or Airflow</button>
+      <p class="qwhy">Two mature open tools tend to come out level on capability, as Ferngrove's did. What differs is what each asks you to operate. A connector total is a vendor claim and a ranking scores someone else's needs; who runs the stack is the question only your team can answer.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">OpenMetadata documentation, high-level design and minimum requirements</span><span class="note">JSON Schema model, JSON documents in MySQL or PostgreSQL, Elasticsearch or OpenSearch; "130+ connectors" is the project's claim; ingestion on Airflow is reported</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">OpenMetadata documentation, lineage ingestion and data lineage guide</span><span class="note">Usage and Lineage workflows, view lineage, dbt manifest, OpenLineage connector from Kafka or Kinesis, REST API, UI edits; read 2026-11-16</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">OpenMetadata documentation, glossary and approval, ownership, tiers, domains</span><span class="note">Reviewers and Draft, approved by default with no reviewers; team ownership; Tier 1 to 5; Gold, Silver, Bronze certification seen on Collate's managed docs only</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">OpenMetadata releases, GitHub</span><span class="note">2.0.8 as read 2026-11-16 (year inferred), Apache 2.0; re-check before relying on it</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">DataHub documentation, architecture and metadata serving</span><span class="note">Entities and aspects, GMS with REST and GraphQL, RDBMS document store, Metadata Change Log over Kafka, graph index for lineage; push, pull, sync and async ingestion</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">DataHub documentation, lineage, SQL parsing and OpenLineage</span><span class="note">sqlglot parser, static table references only; REST endpoint for OpenLineage; UI edits of table and column lineage</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">DataHub documentation, ownership types, business glossary, domains and data products</span><span class="note">Four built-in ownership types plus custom; term lifecycle stages; domains and data products</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">DataHub releases, GitHub</span><span class="note">v1.9.0 as read 2026-11-16 (year inferred), Apache 2.0; originated at LinkedIn; Acryl Data rebranded as DataHub in May 2025</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Managed and commercial catalogs, each vendor's own page</span><span class="note">Collate, DataHub Cloud, Atlan, Collibra, Databricks Unity Catalog, Google Knowledge Catalog, AWS Glue Data Catalog; descriptions are vendor claims, no ranking</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Microsoft Learn, Purview Unified Catalog retirement notice</span><span class="note">Consolidation into Microsoft Fabric; maintenance mode through 12 Nov 2027, no new accounts</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">DataHub certification</span><span class="note">Not assessed in these pages; no claim is made either way</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The Ferngrove checklist, weights and scores</span><span class="note">Constructed for these pages; scores taken only from the documentation listed above, gaps marked as unknown</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 5 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Checklist before demo</b><span>Write needs and weights from your own artifacts before reading any vendor page.</span></div>
+      <div class="cheat-item"><b>Two shapes</b><span>OpenMetadata: one API over a database and search. DataHub: GMS, a Kafka change log, search and graph indexes.</span></div>
+      <div class="cheat-item"><b>Three lineage pipes</b><span>Parsed, emitted, manual. Both tools take all three; check the pipe each arrives through.</span></div>
+      <div class="cheat-item"><b>Score only the documented</b><span>0, 1 or 2 from the docs; everything else is "unknown: test in the trial".</span></div>
+      <div class="cheat-item"><b>The tie-breaker is operational</b><span>Capability tends to land level. Who runs the database, search and Kafka or Airflow decides.</span></div>
+      <div class="cheat-item"><b>Write the exit and the date</b><span>Open models and OpenLineage lower exit cost. Every decision note carries a review date.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>A tool is chosen; nobody uses it yet. Session 6 is the capstone: the catalog as a product with users, embedding answers where people already work, measuring search success and questions answered instead of assets catalogued, and Ferngrove's 90-day adoption plan, scored. Bring the decision note; its review date becomes a milestone.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 5 of 6 · learn-metadata-catalog-lineage-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="04-the-blast-radius-bench.html">← Prev: The bench: blast radius before the change</a> &nbsp;·&nbsp; <a href="06-the-first-place-people-look.html">Next: Adoption: the first place people look →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

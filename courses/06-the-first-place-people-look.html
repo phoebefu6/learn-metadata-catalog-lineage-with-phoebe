@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 6 of 6. The catalog as a product with users: embed its answers in the BI tool, chat, dbt docs and pull requests, measure use rather than volume, and score Ferngrove's starter kit into a 90-day plan. Constructed Ferngrove grocery case.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Adoption: the first place people look - learn metadata, catalog and lineage with phoebe">
+<meta property="og:description" content="Session 6 of 6. A usage funnel, four places to embed the catalog, four metrics that measure use, and a scored starter kit turned into a 90-day plan.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-metadata-catalog-lineage-with-phoebe/courses/06-the-first-place-people-look.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-metadata-catalog-lineage-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Adoption: the first place people look - learn metadata, catalog and lineage with phoebe">
+<meta name="twitter:description" content="Session 6 of 6. Measure use, not volume: the capstone and a 90-day adoption plan.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-metadata-catalog-lineage-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 6 · Adoption: the first place people look - learn metadata, catalog and lineage with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=2">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-metadata-catalog-lineage-with-phoebe</a> / Session 6 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Metadata, Catalog &amp; Lineage with Phoebe · Session 6 of 6</div>
+    <h1>Adoption: the <span class="accent">first place</span> people look</h1>
+    <p class="sub">A catalog with owners, a glossary and column-level lineage can still lose to a message in chat. People ask the colleague who knows because it is faster, and they will keep doing it until the catalog's answer is quicker and more trustworthy, and sits where they already work. Tonight we treat the catalog as a product with users, put its answers inside the BI tool, chat, dbt docs and pull requests, choose metrics that count use instead of volume, and score Ferngrove's whole starter kit into a 90-day plan.</p>
+    <div class="chip-row">
+      <span class="chip level">🔴 Capstone</span>
+      <span class="chip audience">Data leads and governance owners</span>
+      <span class="chip audience">Data and analytics engineers</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Users, embedding, usage metrics</span>
+      <span class="a3" style="flex:5">18-40 · Capstone: the starter kit, scored</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Five sessions built the parts: an ownership map, a glossary, a lineage graph, a blast-radius report and a tool decision. None of that matters if nobody opens it. A catalog earns its place the day an analyst checks it before checking chat, and that day does not arrive on its own. It is designed, embedded and measured, the same way any internal product is.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = do it yourself</span>
+    </div>
+
+    <div class="callout example">
+      <span class="ex-pill">Constructed Ferngrove example</span>
+      <p><strong>Ferngrove Market</strong>, the invented regional grocery chain, now has every piece of its catalog starter kit on paper. Owners went from 28 to 100 of its 108 graphed assets, with 8 orphans nobody claims. Certified assets went from 4 to 20. On the rename that broke the board pack, the bench shows 0% of the blast radius at R0 and 90% at R5. Tonight's question is whether anyone will look at any of it before they ask a colleague.</p>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> Ferngrove's catalog starter kit, scored on the bench from R0 to R5, with the four assets it still cannot see named out loud. Plus a 90-day adoption plan with four usage metrics and a target for each, ready to copy onto your own most-asked number.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers the catalog as a product with users</span>
+      <h2>A catalog with users</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Nobody wants a catalog. People want to find a number, trust it, and change something without breaking a board pack. Those are the jobs they hire a catalog for, and every job has a rival: asking a colleague, or copying last month's query. The catalog only wins a job when its answer beats the rival on speed and on trust.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 296" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A usage funnel for one question, in five stages that narrow left to right: question asked, searched the catalog, found the asset, trusted it because owner and certification were shown, answered without chat. Four leaks drawn between the stages: asks a colleague because chat is faster; search misses because no definitions are found; no owner shown so the user cannot tell if it is safe; trust is stale because last verified is unknown. Shape only, no measured rates.">
+        <defs>
+          <filter id="s6aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="61" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s6aHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#540A40" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s6aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#24121E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s6aH { font: 800 12px Inter, sans-serif; fill: #24121E; }
+          .s6aL { font: 600 12px Inter, sans-serif; fill: #24121E; }
+          .s6aS { font: 400 11px Inter, sans-serif; fill: #5E4A58; }
+          .s6aB { font: 800 11px Inter, sans-serif; fill: #6A4A00; }
+          .s6aN { font: 400 12px Inter, sans-serif; fill: #5E4A58; }
+        </style>
+
+        <text class="s6aH" x="21" y="20">ONE QUESTION, FIVE STAGES, FOUR LEAKS</text>
+
+        <g filter="url(#s6aSk)" fill="none" stroke="#24121E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="21" y="35" width="150" height="150" rx="8" transform="rotate(-0.6 96 110)" fill="url(#s6aHc)"/>
+          <rect x="193" y="47" width="150" height="126" rx="8" transform="rotate(0.5 268 110)" fill="#F8EEF4"/>
+          <rect x="365" y="59" width="150" height="102" rx="8" transform="rotate(-0.4 440 110)" fill="#F8EEF4"/>
+          <rect x="537" y="71" width="150" height="78" rx="8" transform="rotate(0.6 612 110)" fill="#F8EEF4"/>
+          <rect x="709" y="80" width="150" height="60" rx="8" transform="rotate(-0.5 784 110)" fill="#F2D58A"/>
+          <path d="M173 110 L189 110" marker-end="url(#s6aAr)"/>
+          <path d="M345 110 L361 110" marker-end="url(#s6aAr)"/>
+          <path d="M517 110 L533 110" marker-end="url(#s6aAr)"/>
+          <path d="M689 110 L705 110" marker-end="url(#s6aAr)"/>
+          <path d="M182 150 C178 170 186 182 182 198" marker-end="url(#s6aAr)"/>
+          <path d="M354 150 C350 170 358 182 354 198" marker-end="url(#s6aAr)"/>
+          <path d="M526 150 C522 170 530 182 526 198" marker-end="url(#s6aAr)"/>
+          <path d="M698 150 C694 170 702 182 698 198" marker-end="url(#s6aAr)"/>
+          <circle cx="320" cy="64" r="6"/>
+          <path d="M325 69 L332 76"/>
+        </g>
+
+        <text class="s6aL" x="96" y="106" text-anchor="middle">Question asked</text>
+        <text class="s6aS" x="96" y="124" text-anchor="middle">a number in hand</text>
+        <text class="s6aL" x="268" y="106" text-anchor="middle">Searched catalog</text>
+        <text class="s6aS" x="268" y="124" text-anchor="middle">before asking chat</text>
+        <text class="s6aL" x="440" y="106" text-anchor="middle">Found the asset</text>
+        <text class="s6aS" x="440" y="124" text-anchor="middle">name matched</text>
+        <text class="s6aL" x="612" y="106" text-anchor="middle">Trusted it</text>
+        <text class="s6aS" x="612" y="124" text-anchor="middle">owner + cert shown</text>
+        <text class="s6aL" x="784" y="106" text-anchor="middle">Answered</text>
+        <text class="s6aS" x="784" y="124" text-anchor="middle">no chat needed</text>
+
+        <text class="s6aB" x="182" y="214" text-anchor="middle">LEAK 1</text>
+        <text class="s6aL" x="182" y="232" text-anchor="middle">asks a colleague</text>
+        <text class="s6aS" x="182" y="250" text-anchor="middle">chat is faster</text>
+        <text class="s6aB" x="354" y="214" text-anchor="middle">LEAK 2</text>
+        <text class="s6aL" x="354" y="232" text-anchor="middle">search misses</text>
+        <text class="s6aS" x="354" y="250" text-anchor="middle">no definitions found</text>
+        <text class="s6aB" x="526" y="214" text-anchor="middle">LEAK 3</text>
+        <text class="s6aL" x="526" y="232" text-anchor="middle">no owner shown</text>
+        <text class="s6aS" x="526" y="250" text-anchor="middle">is it safe to use?</text>
+        <text class="s6aB" x="698" y="214" text-anchor="middle">LEAK 4</text>
+        <text class="s6aL" x="698" y="232" text-anchor="middle">trust is stale</text>
+        <text class="s6aS" x="698" y="250" text-anchor="middle">last verified unknown</text>
+
+        <text class="s6aN" x="21" y="280">Shape only, no measured rates: each leak is a reason people go back to chat. Measure your own.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - only the last box counts as adoption; every earlier stage can look busy while the question still ends in chat</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Three jobs, one rival<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <table class="clean">
+          <tr><th>The job</th><th>Who hires the catalog for it</th><th>The rival it must beat</th></tr>
+          <tr><td>Find a number</td><td>Analysts, finance, store ops</td><td>Asking the one colleague who knows</td></tr>
+          <tr><td>Trust it</td><td>Leaders before a board, anyone signing a figure</td><td>"It was in last month's deck, so it must be fine"</td></tr>
+          <tr><td>Change something safely</td><td>Data and analytics engineers</td><td>Copying last month's query and hoping</td></tr>
+        </table>
+        <p>Each job maps onto the four questions from session 1: what is it, who owns it, where does it come from, can I use it. A catalog page that answers all four on one screen wins the first two jobs. The third job, changing safely, needs the blast radius from session 4 at the moment someone opens a change, which is why Part 2 puts it in the pull request.</p>
+        <p>The rival is never another tool. It is the shortcut. Measure the catalog against the shortcut, not against an empty page.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Reading the funnel: which leak to fix first<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Leak 1, asks a colleague.</strong> The catalog is not where the question started. Fix it by moving the answer, not by sending a reminder email: Part 2.</p>
+        <p><strong>Leak 2, search misses.</strong> The user searched "weekly sales" and found three tables with no definitions. Fix it with glossary terms bound to columns (session 2), one per definition, so the search result says which weekly sales it is.</p>
+        <p><strong>Leak 3, no owner shown.</strong> The asset was found but nothing says who answers for it. Fix it with the ownership map (session 1) and team owners, never a person.</p>
+        <p><strong>Leak 4, trust is stale.</strong> Owner and badge are there, but "last verified by a person" is blank or two hundred days old. Fix it with certification that someone renews, which Part 3 counts.</p>
+        <p>Fix the leaks in order of where your users drop off, not in order of how easy the fix is. A beautiful certification workflow behind a search that returns nothing is wasted work.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Confidence is the product.</strong> A vendor blog on why catalog projects fail (Dataedo, 2025) puts the whole of Part 1 in one line: "A catalog is only as good as the confidence people have in it." It is a vendor's framing and it carries no statistics, so read it as a design principle, not a finding. The funnel above is that sentence drawn as stages: every leak is a point where confidence ran out.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers embedding the catalog where people work</span>
+      <h2>Embed it where people already work</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The fastest way to beat the shortcut is to stop asking people to visit the catalog. Deliver one answer from it into each place they already spend the day: the dashboard, the chat channel, the dbt project, the pull request. The catalog stays the single source; the surfaces only display it.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 352" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One catalog in the centre, holding owners, glossary, lineage and certification, feeding four surfaces. Top left, the BI dashboard tile answers can I use this number with a certified badge and owning team. Top right, a chat bot or link answers who owns weekly sales with the owner and a link. Bottom left, dbt docs and exposures answer what reads this model with an exposure carrying type and owner. Bottom right, a pull request check answers what breaks if I merge by printing the session 4 blast-radius report.">
+        <defs>
+          <filter id="s6bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="67" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s6bHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#540A40" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s6bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#24121E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s6bH { font: 800 12px Inter, sans-serif; fill: #24121E; }
+          .s6bL { font: 600 12px Inter, sans-serif; fill: #24121E; }
+          .s6bS { font: 400 11px Inter, sans-serif; fill: #5E4A58; }
+          .s6bA { font: 700 11px Inter, sans-serif; fill: #540A40; }
+          .s6bN { font: 400 12px Inter, sans-serif; fill: #5E4A58; }
+        </style>
+
+        <text class="s6bH" x="30" y="24">ONE CATALOG, FOUR PLACES PEOPLE ALREADY WORK</text>
+
+        <g filter="url(#s6bSk)" fill="none" stroke="#24121E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="270" height="96" rx="8" transform="rotate(-0.6 165 92)" fill="#FFFFFF"/>
+          <rect x="580" y="44" width="270" height="96" rx="8" transform="rotate(0.6 715 92)" fill="#FFFFFF"/>
+          <rect x="30" y="220" width="270" height="96" rx="8" transform="rotate(0.5 165 268)" fill="#FFFFFF"/>
+          <rect x="580" y="220" width="270" height="96" rx="8" transform="rotate(-0.5 715 268)" fill="#FFFFFF"/>
+          <rect x="340" y="140" width="200" height="80" rx="10" transform="rotate(0.4 440 180)" fill="#F2D58A"/>
+          <path d="M338 160 C324 150 316 142 306 134" marker-end="url(#s6bAr)"/>
+          <path d="M542 160 C556 150 564 142 574 134" marker-end="url(#s6bAr)"/>
+          <path d="M338 200 C324 210 316 218 306 226" marker-end="url(#s6bAr)"/>
+          <path d="M542 200 C556 210 564 218 574 226" marker-end="url(#s6bAr)"/>
+          <path d="M440 116 L443 124 L451 124 L445 129 L447 136 L440 132 L433 136 L435 129 L429 124 L437 124 Z"/>
+        </g>
+
+        <text class="s6bL" x="440" y="172" text-anchor="middle">One catalog</text>
+        <text class="s6bS" x="440" y="190" text-anchor="middle">owners, glossary, lineage,</text>
+        <text class="s6bS" x="440" y="206" text-anchor="middle">certification</text>
+
+        <text class="s6bL" x="46" y="68">BI dashboard tile</text>
+        <text class="s6bA" x="46" y="88">asks: can I use this number?</text>
+        <text class="s6bS" x="46" y="108">shows: certified badge + owning team</text>
+        <text class="s6bS" x="46" y="126">on the tile, before the meeting</text>
+
+        <text class="s6bL" x="596" y="68">Chat: a bot or a link</text>
+        <text class="s6bA" x="596" y="88">asks: who owns weekly sales?</text>
+        <text class="s6bS" x="596" y="108">shows: owning team + page link</text>
+        <text class="s6bS" x="596" y="126">instead of a colleague's guess</text>
+
+        <text class="s6bL" x="46" y="244">dbt docs and exposures</text>
+        <text class="s6bA" x="46" y="264">asks: what reads this model?</text>
+        <text class="s6bS" x="46" y="284">shows: exposure with type + owner</text>
+        <text class="s6bS" x="46" y="302">dashboards declared in the project</text>
+
+        <text class="s6bL" x="596" y="244">Pull request check</text>
+        <text class="s6bA" x="596" y="264">asks: what breaks if I merge?</text>
+        <text class="s6bS" x="596" y="284">shows: the session 4 report</text>
+        <text class="s6bS" x="596" y="302">owners to tell, before merge</text>
+
+        <text class="s6bN" x="30" y="340">Constructed Ferngrove example. The catalog stays the one source; each surface shows one answer from it.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - four surfaces, four questions; none of them asks the user to open the catalog first</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Four surfaces, one answer each<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>The BI tool.</strong> Put a certification badge and the owning team on the dashboard tile itself. The finance lead looking at weekly sales on Monday sees "Weekly sales (finance), certified, owner Finance analytics" without leaving the page. This answers leak 3 and leak 4 at the exact moment the number is read.</p>
+        <p><strong>Chat.</strong> A bot or a pinned link that answers "who owns X?" from the catalog's ownership field. The question people already type into chat gets the catalog's answer instead of a guess, and the answer carries a link back to the full page.</p>
+        <p><strong>dbt docs and exposures.</strong> dbt exposures "define and describe a downstream use of your dbt project", with a required name, type (dashboard, notebook, analysis, ml, application) and owner. Declaring Ferngrove's board pack as an exposure puts a downstream use, and the person who answers for it, inside the project engineers already read. The depth on exposures, docs and deployment lives in <a href="https://phoebefu6.github.io/learn-analytics-engineering-with-phoebe/courses/b9-contracts-docs-ci.html">Analytics Engineering, builder session 9: contracts, docs and deployment ↗</a>.</p>
+        <p><strong>Pull requests.</strong> A check that prints the session 4 blast-radius report on the pull request before merge: truly hit by type, owners to notify, consumers to warn, and the line the bench never fills in, what the graph cannot see. This is the third job, change safely, done where the change happens.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What vendor adoption advice gets right, and what it skips<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Atlan's published adoption advice, paraphrased, comes down to three moves: fit the catalog into the tools people already use, train them, and follow up. That is a vendor describing how its own product should be rolled out, so treat it as a sensible checklist rather than evidence. It matches the funnel: fitting into existing tools closes leak 1, training closes some of leak 2, follow-up is what keeps leak 4 shut.</p>
+        <p>What it skips is the order. Embedding a badge before anyone has certified anything puts an empty badge on every tile, and an empty badge teaches people the badge means nothing. Embed the surface whose answer you can already give: for Ferngrove, "who owns it" is ready (100 of 108 owned), certification is not (20 of 108).</p>
+        <p>Every surface reads from the catalog; none keeps its own copy. A chat bot with its own owner list is a second source of truth, and it is likely to drift from the catalog as soon as an owner changes.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>An exposure is a lineage edge somebody wrote down.</strong> In session 1, the finance workbook to board pack edge was manual: no parser saw it. dbt's exposures are the documented way to declare exactly that kind of downstream use, with an owner, inside the project. Declaring the board pack as an exposure turns one of Ferngrove's invisible edges into something every engineer sees in dbt docs, at no cost beyond writing it.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers usage metrics</span>
+      <h2>Measure use, not volume</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">"Assets catalogued" is the number every rollout reports, because it climbs on its own once connectors run. It says nothing about whether one question was answered. The metrics that matter count use: did people find, trust and act on the answer without leaving for chat?</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 322" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ferngrove's scorecard as found and after the drives, drawn as bars. Owner coverage: 28 of 108 assets as found, 100 of 108 after, 8 orphans unclaimed. Certified assets: 4 of 108 as found, 20 of 108 after, highlighted as the lagging gauge. Seen share of the canon rename's 39 truly hit assets: 0% at R0, 90% at R5, 4 assets still unseen.">
+        <defs>
+          <filter id="s6cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="71" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s6cHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#540A40" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s6cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#24121E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s6cH { font: 800 12px Inter, sans-serif; fill: #24121E; }
+          .s6cL { font: 600 12px Inter, sans-serif; fill: #24121E; }
+          .s6cS { font: 400 11px Inter, sans-serif; fill: #5E4A58; }
+          .s6cV { font: 800 18px Inter, sans-serif; fill: #3A062C; }
+          .s6cA { font: 700 11px Inter, sans-serif; fill: #540A40; }
+          .s6cN { font: 400 12px Inter, sans-serif; fill: #5E4A58; }
+        </style>
+
+        <text class="s6cH" x="30" y="24">FERNGROVE'S SCORECARD, AS FOUND AND AFTER THE DRIVES</text>
+        <text class="s6cA" x="260" y="42">0</text>
+        <text class="s6cA" x="660" y="42" text-anchor="end">all 108 assets, or 100%</text>
+
+        <g filter="url(#s6cSk)" fill="none" stroke="#24121E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M260 46 L260 282" stroke="#D6C8D1"/>
+          <path d="M660 46 L660 282" stroke="#D6C8D1" stroke-dasharray="4 5"/>
+          <rect x="260" y="50" width="104" height="16" rx="3" transform="rotate(-0.4 312 58)" fill="#FFFFFF"/>
+          <rect x="260" y="74" width="370" height="16" rx="3" transform="rotate(0.2 445 82)" fill="url(#s6cHc)"/>
+          <rect x="260" y="140" width="15" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="260" y="164" width="74" height="16" rx="3" transform="rotate(-0.5 297 172)" fill="#F2D58A"/>
+          <path d="M262 230 L262 246"/>
+          <rect x="260" y="254" width="360" height="16" rx="3" transform="rotate(0.2 440 262)" fill="url(#s6cHc)"/>
+          <path d="M730 260 L738 268 L754 248"/>
+        </g>
+
+        <text class="s6cL" x="30" y="62">Owner coverage</text>
+        <text class="s6cS" x="30" y="80">assets with an owner</text>
+        <text class="s6cS" x="30" y="98">8 orphans still unclaimed</text>
+        <text class="s6cS" x="250" y="63" text-anchor="end">as found</text>
+        <text class="s6cS" x="250" y="87" text-anchor="end">after</text>
+        <text class="s6cL" x="374" y="63">28 of 108</text>
+        <text class="s6cV" x="672" y="89">100 of 108</text>
+
+        <text class="s6cL" x="30" y="152">Certified assets</text>
+        <text class="s6cS" x="30" y="170">of 108 in the graph</text>
+        <text class="s6cS" x="30" y="188">the lagging gauge</text>
+        <text class="s6cS" x="250" y="153" text-anchor="end">as found</text>
+        <text class="s6cS" x="250" y="177" text-anchor="end">after</text>
+        <text class="s6cL" x="285" y="153">4 of 108</text>
+        <text class="s6cV" x="344" y="179">20 of 108</text>
+
+        <text class="s6cL" x="30" y="242">Seen share</text>
+        <text class="s6cS" x="30" y="260">of the rename's 39 hits</text>
+        <text class="s6cS" x="30" y="278">4 assets still unseen</text>
+        <text class="s6cS" x="250" y="243" text-anchor="end">at R0</text>
+        <text class="s6cS" x="250" y="267" text-anchor="end">at R5</text>
+        <text class="s6cL" x="272" y="243">0%</text>
+        <text class="s6cV" x="672" y="269">90%</text>
+
+        <text class="s6cN" x="30" y="306">Constructed Ferngrove example: drives on 108 assets; seen share is the canon rename at R0 vs R5.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - owners are nearly done, the blast radius is mostly visible, and certification is the gauge that still needs people</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Four metrics that count use<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <table class="clean">
+          <tr><th>Metric</th><th>What it counts</th><th>Which leak it watches</th></tr>
+          <tr><td>Search success rate</td><td>Searches that end on an asset page someone then uses, out of all searches</td><td>Leak 2</td></tr>
+          <tr><td>Certified share of the most-viewed assets</td><td>Of the assets people actually open most, how many carry a current certification</td><td>Leak 4</td></tr>
+          <tr><td>Owner coverage</td><td>Assets with a team owner, out of all assets in scope</td><td>Leak 3</td></tr>
+          <tr><td>Questions answered in the catalog vs in chat</td><td>"Who owns" and "which number" questions closed by a catalog link, against those answered by a person</td><td>Leak 1, and the whole funnel</td></tr>
+        </table>
+        <p>Notice the second row is not "certified share of all assets". Ferngrove certifying 20 of 108 sounds thin, but if those 20 are the ones on the board pack path and the most-opened dashboards, the share that users actually meet may be far higher. Weight the metric by use, or it rewards certifying tables nobody reads.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Why borrowed adoption numbers are worthless, and what to do instead<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Adoption statistics circulate widely in vendor posts and slide decks: a share of users who engage, a share of projects that fail. When traced, none found for these pages carried a stated method: no sample, no definition of "engage", no date. A number without a method cannot be compared with yours, so it cannot tell you whether you are doing well. None is quoted here, on purpose.</p>
+        <p>Measure your own instead, and start with a baseline before you change anything. Ferngrove's baseline is the "as found" column of the scorecard: 28 of 108 owned, 4 of 108 certified, 0% of the rename's blast radius seen. Every target you set from there is yours, and a target is a constructed number until you have hit it.</p>
+        <p>The "questions answered in the catalog" count needs a little instrumentation: tag the chat bot's replies, or sample a week of the data help channel by hand and mark which answers were a catalog link. A sampled week is a fair method if you write down how you sampled.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Tiers choose what to certify first.</strong> OpenMetadata's documentation describes tiers from Tier 1, most important, to Tier 5. A tier is the natural input to the certified-share metric: certify Tier 1 first, and measure certified share within Tier 1 before you measure it anywhere else. Its Gold, Silver and Bronze certification workflow is documented only on Collate's docs, the managed service, so check your own deployment before planning around it.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Capstone: the starter kit, scored</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Five steps, no install. You lay out the six artifacts of Ferngrove's catalog starter kit, score the kit on the bench by running the canon rename at R0 and at R5, name what it still cannot see, choose four usage metrics, and write the 90-day plan that is tonight's artifact.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 384" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The 90-day plan as a three-lane timeline. Columns are days 1 to 30, 31 to 60 and 61 to 90. People lane, days 1 to 30: owners and glossary for the most-asked assets first, orphans claimed or retired; reaches R1, unowned 79% to 10%. Lineage lane, days 31 to 60: parsed plus emitted lineage at column level from Spark and Airflow events; reaches R4, seen 74% with 0 false alarms. Trust and surfaces lane, days 61 to 90, highlighted: certify the board-pack path with inputs recorded by a person, badges in the BI tool, the pull-request check, then measure the four metrics; reaches R5, seen 90%, 19 of 20 dashboards.">
+        <defs>
+          <filter id="s6dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="79" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s6dHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#540A40" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s6dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#24121E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s6dH { font: 800 12px Inter, sans-serif; fill: #24121E; }
+          .s6dL { font: 600 12px Inter, sans-serif; fill: #24121E; }
+          .s6dS { font: 400 11px Inter, sans-serif; fill: #5E4A58; }
+          .s6dA { font: 700 11px Inter, sans-serif; fill: #540A40; }
+          .s6dN { font: 400 12px Inter, sans-serif; fill: #5E4A58; }
+        </style>
+
+        <text class="s6dH" x="30" y="22">THE 90-DAY PLAN, THREE LANES</text>
+        <text class="s6dH" x="208" y="42">Days 1-30</text>
+        <text class="s6dH" x="424" y="42">Days 31-60</text>
+        <text class="s6dH" x="640" y="42">Days 61-90</text>
+
+        <g filter="url(#s6dSk)" fill="none" stroke="#24121E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M30 138 L848 138" stroke="#EDE4EA"/>
+          <path d="M30 233 L848 233" stroke="#EDE4EA"/>
+          <path d="M416 50 L416 335" stroke="#D6C8D1" stroke-dasharray="4 6"/>
+          <path d="M632 50 L632 335" stroke="#D6C8D1" stroke-dasharray="4 6"/>
+          <rect x="208" y="56" width="200" height="74" rx="8" transform="rotate(-0.6 308 93)" fill="#F8EEF4"/>
+          <rect x="424" y="151" width="200" height="74" rx="8" transform="rotate(0.5 524 188)" fill="#F8EEF4"/>
+          <rect x="640" y="246" width="200" height="84" rx="8" transform="rotate(-0.5 740 288)" fill="#F2D58A"/>
+          <path d="M410 112 C420 132 412 160 420 178" marker-end="url(#s6dAr)"/>
+          <path d="M626 207 C636 228 628 256 636 274" marker-end="url(#s6dAr)"/>
+          <path d="M856 252 L856 226 L870 230 L856 236"/>
+        </g>
+
+        <text class="s6dL" x="30" y="82">People</text>
+        <text class="s6dS" x="30" y="100">who answers</text>
+        <text class="s6dL" x="30" y="177">Lineage</text>
+        <text class="s6dS" x="30" y="195">what reads what</text>
+        <text class="s6dL" x="30" y="272">Trust + surfaces</text>
+        <text class="s6dS" x="30" y="290">where people look</text>
+
+        <text class="s6dL" x="222" y="78">Owners + glossary</text>
+        <text class="s6dS" x="222" y="96">most-asked assets first</text>
+        <text class="s6dS" x="222" y="114">orphans: claim or retire</text>
+
+        <text class="s6dL" x="438" y="173">Parsed + emitted lineage</text>
+        <text class="s6dS" x="438" y="191">at column level</text>
+        <text class="s6dS" x="438" y="209">Spark and Airflow events</text>
+
+        <text class="s6dL" x="654" y="267">Certify board-pack path</text>
+        <text class="s6dS" x="654" y="283">inputs recorded by a person</text>
+        <text class="s6dS" x="654" y="299">badges in BI, PR check</text>
+        <text class="s6dS" x="654" y="315">then measure the four</text>
+
+        <text class="s6dA" x="208" y="352">R1: unowned 79% to 10%</text>
+        <text class="s6dA" x="424" y="352">R4: seen 74%, 0 false alarms</text>
+        <text class="s6dA" x="640" y="352">R5: seen 90%, 19 of 20 dashboards</text>
+
+        <text class="s6dN" x="30" y="374">Constructed Ferngrove example. Each phase lifts the bench a rung or more; the targets are yours to set.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the last lane is the one no tool does for you: a person records the inputs that make a path certifiable</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Lay out the kit.</strong> Six artifacts, one per session. Put them in one folder or one catalog page before you score anything; a kit nobody can find fails its own adoption test.</p>
+        <div class="prompt-box good"><span class="label">★ Step 1 · Ferngrove's catalog starter kit</span>artifact                made in    answers
+1. ownership map        session 1  who owns each hop, as found and after
+2. glossary             session 2  which weekly sales, and who signs the term
+3. lineage graph        session 3  what reads what, at table and column level
+4. blast-radius report  session 4  what a change truly hits, who to tell
+5. tool decision note   session 5  which catalog holds all of the above
+6. adoption plan        session 6  how people start looking here first (tonight)</div>
+      </div>
+      <div class="step">
+        <p><strong>Score the kit on the bench.</strong> The bench below opens on R5 for the canon change, the rename of <code>raw.pos_line_items.net_amount</code>. Click <strong>R0 As found</strong> and read the tiles, then click <strong>R5 Certified paths</strong> and read them again. The difference is what five sessions bought.</p>
+        <div class="prompt-box good"><span class="label">★ Step 2 · the scorecard, as the bench prints it</span>canon change: rename raw.pos_line_items.net_amount (39 truly hit)
+
+                       R0 As found    R5 Certified paths
+seen share             0%             90%
+dashboards seen        0 of 20        19 of 20
+consumers warned       0 of 14        13 of 14
+owners notified        0 (3 needed)   6 (6 needed)
+false alarms           0              0
+unowned                79%            10%
+uncertified            97%            59%</div>
+      </div>
+      <div class="step">
+        <p><strong>Name what the kit still cannot see.</strong> At R5 the bench misses 4 assets. They are dark: no parser, no emitter and no person ever recorded the edge into them. Write them down by name, and write the owner-ask that would bring them into the graph.</p>
+        <div class="prompt-box good"><span class="label">★ Step 3 · still unseen at R5, and the ask</span>unseen at every rung:
+  vat_extract           (export)
+  board_commentary      (notebook)
+  pricing_analysis      (notebook)
+  pricing_watch         (dashboard)
+
+The owner-ask, sent to the owners of the assets these four read from:
+"What reads your data that no tool records? Name each export, notebook
+and dashboard, and who runs it. We will add each one as a manual edge
+with you as the source of truth, and re-ask every quarter."</div>
+      </div>
+      <div class="step">
+        <p><strong>Choose four usage metrics and a target for each.</strong> One per row of Part 3. The targets below are constructed for Ferngrove; set your own from your own baseline, and your numbers will differ.</p>
+        <div class="prompt-box good"><span class="label">★ Step 4 · metrics with constructed 90-day targets</span>metric                                 baseline          90-day target (constructed)
+search success rate                    measure in wk 1   6 of 10 searches for the top
+                                                         20 assets end on the right page
+certified share of most-viewed assets  measure in wk 1   15 of the 20 most-viewed
+owner coverage                         100 of 108        8 orphans each have a dated
+                                                         decision: claimed or retired
+questions answered in catalog vs chat  sample 1 week     half of "who owns" questions
+                                                         answered by a catalog link
+Every target here is constructed. Your numbers will differ.</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the 90-day plan.</strong> Three phases, each ending on a bench rung you can check. This is tonight's artifact and the last piece of the starter kit.</p>
+        <div class="prompt-box good"><span class="label">★ Step 5 · Ferngrove's 90-day adoption plan</span>Days 1-30   People
+  - owners and glossary terms for the most-asked assets first
+    (the three weekly sales definitions lead the list)
+  - every orphan gets a dated decision: claimed or retired
+  - check on the bench: R1, unowned 79% to 10%
+
+Days 31-60  Lineage
+  - parsed lineage from SQL and dbt, plus emitted lineage from
+    Spark and Airflow runs, at column level
+  - check on the bench: R4, seen 74%, 0 false alarms
+
+Days 61-90  Trust and surfaces
+  - certify the board-pack path with "inputs recorded": a person
+    writes down every manual edge into it
+  - badges and owners on BI tiles; a chat answer for "who owns X"
+  - the pull-request check that prints the blast-radius report
+  - measure the four metrics against the week-1 baseline
+  - check on the bench: R5, seen 90%, 19 of 20 dashboards</div>
+      </div>
+    </div>
+
+    <div class="mcl-bench" data-rung="r5"></div>
+
+    <div class="callout tip">
+      <p><strong>R5 is the only lineage rung that needs a person.</strong> Parsed, emitted and column-level capture can be bought or configured; R1, the ownership drive, was people work too. Certified paths cannot be configured either: someone has to sit with the board-pack owner and write down the manual edges. Put a name and a date on that line of the plan before anything else.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>After the capstone</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Draw your own funnel</strong> for the most-asked number in your organisation. For one week, note each time someone asks about it and which stage they left at.</li>
+      <li><strong>Pick one surface from Part 2</strong> whose answer you can already give today (usually "who owns it"), and write the one sentence that surface would show.</li>
+      <li><strong>Take a baseline</strong> of the four metrics before you change anything. Where a metric needs instrumentation you do not have, write down how you would sample it instead.</li>
+      <li><strong>Run the plan's first 30 days on your own most-asked number:</strong> owners and glossary terms for every hop behind it, a dated decision for every orphan, and a note of what the bench equivalent would show at R1.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and session 6 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">1 · You can track only one adoption metric this quarter. Which tells you most about whether the catalog is being used?</p>
+      <button class="qopt" type="button">A · Assets catalogued</button>
+      <button class="qopt" type="button">B · Number of connectors running</button>
+      <button class="qopt" type="button">C · Page views on the catalog home page</button>
+      <button class="qopt" type="button">D · Questions answered in the catalog, against questions answered in chat</button>
+      <p class="qwhy">Only D counts the last stage of the funnel: a question that ended in the catalog instead of a message. The other three can climb while every real question still goes to a colleague.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · Why does "assets catalogued" mislead as a success metric?</p>
+      <button class="qopt" type="button">A · It climbs on its own once connectors run, and says nothing about whether anyone found, trusted or acted on an answer</button>
+      <button class="qopt" type="button">B · It undercounts, because dashboards are not assets</button>
+      <button class="qopt" type="button">C · It is fine, as long as every asset also has a description</button>
+      <button class="qopt" type="button">D · It is only misleading for open-source catalogs</button>
+      <p class="qwhy">Harvesting is the easy half: a connector fills technical metadata for every table it can reach. Volume measures the crawler, not the users. Use, not volume, is the thing to count.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">3 · Which rung of the bench ladder cannot be reached by a tool alone?</p>
+      <button class="qopt" type="button">A · R2 Parsed lineage</button>
+      <button class="qopt" type="button">B · R4 + column level</button>
+      <button class="qopt" type="button">C · R5 Certified paths, because a person has to record the manual edges</button>
+      <button class="qopt" type="button">D · R3 + emitted lineage</button>
+      <p class="qwhy">Parsers, emitters and column-level capture are configuration. Certifying a path means someone writes down the edges no tool sees, such as the finance workbook into the board pack. That is what lifts seen share from 74% to 90% and dashboards seen to 19 of 20.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Dataedo, why data catalog projects fail (2025)</span><span class="note">Vendor blog, quoted for its framing of confidence and use; it carries no statistics and none are claimed</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Atlan adoption advice</span><span class="note">Vendor advice, paraphrased only: fit into existing tools, training, follow-up</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">dbt docs, exposures</span><span class="note">A downstream use of a dbt project; required name, type and owner; read 2026-11-16</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">OpenMetadata documentation, tiers</span><span class="note">Tier 1 to Tier 5; Gold, Silver and Bronze certification documented on Collate's docs only</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The bench numbers for the canon rename</span><span class="note">Constructed Ferngrove graph of 108 assets; R0 and R5 computed live by the bench on this page</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Adoption statistics in circulation</span><span class="note">Not used: none found with a stated method; measure your own baseline instead</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 6 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Three jobs, one rival</b><span>Find, trust, change safely. The rival is asking a colleague or copying last month's query.</span></div>
+      <div class="cheat-item"><b>Four leaks</b><span>Asks chat, search misses, no owner shown, trust is stale. Fix where users drop off.</span></div>
+      <div class="cheat-item"><b>Embed, do not invite</b><span>BI badge, chat answer, dbt exposure, PR blast-radius check. One source, four surfaces.</span></div>
+      <div class="cheat-item"><b>Measure use, not volume</b><span>Search success, certified share of most-viewed, owner coverage, answered in catalog vs chat.</span></div>
+      <div class="cheat-item"><b>Borrowed numbers have no method</b><span>Take your own baseline; every target is constructed until you hit it.</span></div>
+      <div class="cheat-item"><b>R5 needs a person</b><span>Canon rename: seen 0% at R0, 90% at R5; 4 assets stay dark until someone records them.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">What next</span>
+    <p>Ferngrove's starter kit is complete and scored; yours starts with one number. For the neighbouring ground: the legal inventory and classification side in <a href="https://phoebefu6.github.io/learn-data-governance-with-phoebe/courses/03-know-your-data.html">Data Governance, session 3: know your data ↗</a>, lineage during an incident in <a href="https://phoebefu6.github.io/learn-data-observability-with-phoebe/courses/b7-lineage-blast-radius.html">Data Observability: lineage and blast radius ↗</a>, and dbt docs, exposures and deployment in depth in <a href="https://phoebefu6.github.io/learn-analytics-engineering-with-phoebe/courses/b9-contracts-docs-ci.html">Analytics Engineering: contracts, docs and deployment ↗</a>. Everything else lives on the <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe hub ↗</a>.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 6 of 6 · learn-metadata-catalog-lineage-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="05-openmetadata-vs-datahub.html">← Prev: Open tools: OpenMetadata vs DataHub, and when to buy</a> &nbsp;·&nbsp; <a href="../index.html">Course home</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/mcl-sample.js?v=1"></script>
+<script src="../assets/mcl-live.js?v=2"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

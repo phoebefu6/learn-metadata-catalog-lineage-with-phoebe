@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 1 of 6. Technical, business and operational metadata, the catalog as the answer to one question, can I use this number, and what the missing answer costs. Constructed Ferngrove grocery case.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Why nobody trusts the numbers - learn metadata, catalog and lineage with phoebe">
+<meta property="og:description" content="Session 1 of 6. Three definitions of weekly sales, a column rename that broke the board pack, and an ownership map built table by table.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-metadata-catalog-lineage-with-phoebe/courses/01-why-nobody-trusts-the-numbers.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-metadata-catalog-lineage-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Why nobody trusts the numbers - learn metadata, catalog and lineage with phoebe">
+<meta name="twitter:description" content="Session 1 of 6. Metadata as a product: who owns it, what it means, where it came from.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-metadata-catalog-lineage-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 1 · Why nobody trusts the numbers - learn metadata, catalog and lineage with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=2">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-metadata-catalog-lineage-with-phoebe</a> / Session 1 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Metadata, Catalog &amp; Lineage with Phoebe · Session 1 of 6</div>
+    <h1>Why nobody <span class="accent">trusts the numbers</span></h1>
+    <p class="sub">A finance lead opens the board pack on Monday and sees weekly sales down eight percent. The ops dashboard says up two. The ecom team has a third number. Nobody is lying: there are three definitions, nobody wrote down which is which, and nobody owns the tables in between. Tonight we name the three kinds of metadata, treat the catalog as the answer to one question people actually ask, "can I use this number?", and trace who owns weekly sales, table by table, in a constructed grocery chain.</p>
+    <div class="chip-row">
+      <span class="chip level">🟢 Foundations</span>
+      <span class="chip audience">Data leads and governance owners</span>
+      <span class="chip audience">Data and analytics engineers</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Three kinds of metadata, one question</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: who owns weekly sales?</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Most catalogs are bought to satisfy an audit and then sit unread. The ones that get used are run like a product: they have users, those users have a question, and the catalog answers it faster than asking around. Across six sessions one fictional grocery chain, <strong>Ferngrove Market</strong>, builds a catalog starter kit one artifact at a time: an ownership map tonight, then a glossary, a lineage graph, a blast-radius report, a tool decision and a 90-day adoption plan.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = do it yourself</span>
+    </div>
+
+    <div class="callout example">
+      <span class="ex-pill">Constructed Ferngrove example</span>
+      <p><strong>Ferngrove Market</strong> is a regional grocery chain invented for these pages. A POS system in every store, a loyalty app, a supplier feed, e-commerce orders, a warehouse with about 400 tables and about 60 dashboards. Few tables have an owner. "Weekly sales" has three definitions. Last quarter a POS upgrade renamed one column and the board pack went blank on a Monday morning. Every number on these pages about Ferngrove comes from a constructed graph of 108 of its assets, and says so.</p>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> Ferngrove's ownership map: every asset on the path from the POS feed to the board pack, who owns it as found, and who should. Plus the one test for any catalog: can a stranger answer "can I use this number?" without messaging anyone.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers technical, business and operational metadata</span>
+      <h2>One table, three kinds of metadata</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Metadata is data about data, which is true and useless. The split that helps is by who can produce it. A machine can read a table's schema and its run log. Only a person can say what the number means and who answers for it. Catalogs fill the first kind automatically and stall on the second.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One Ferngrove table, fct_sales_weekly, with three panels describing it. Technical metadata on the left: schema, location, the dbt model that builds it, its upstream tables, all readable by a parser. Business metadata top right, highlighted: the definition net of VAT and refunds, the owner Finance analytics, the glossary term. Operational metadata bottom right: last loaded, last verified by a person 210 days ago, which dashboards read it.">
+        <defs>
+          <filter id="s1aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s1aHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#540A40" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s1aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#24121E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s1aH { font: 800 12px Inter, sans-serif; fill: #24121E; }
+          .s1aL { font: 600 12px Inter, sans-serif; fill: #24121E; }
+          .s1aS { font: 400 11px Inter, sans-serif; fill: #5E4A58; }
+          .s1aB { font: 800 11px Inter, sans-serif; fill: #6A4A00; }
+          .s1aP { font: 800 11px Inter, sans-serif; fill: #3A062C; }
+          .s1aN { font: 400 12px Inter, sans-serif; fill: #5E4A58; }
+        </style>
+
+        <text class="s1aH" x="30" y="26">ONE TABLE, THREE KINDS OF METADATA</text>
+        <text class="s1aS" x="330" y="26">Constructed Ferngrove example: fct_sales_weekly</text>
+
+        <g filter="url(#s1aSk)" fill="none" stroke="#24121E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="52" width="252" height="200" rx="8" transform="rotate(-0.5 156 152)" fill="#FFFFFF"/>
+          <rect x="330" y="76" width="200" height="164" rx="6" transform="rotate(0.6 430 158)" fill="#F8EEF4"/>
+          <path d="M332 106 L528 106"/>
+          <path d="M334 136 L526 136" stroke="#D6C8D1"/>
+          <path d="M334 166 L526 166" stroke="#D6C8D1"/>
+          <path d="M334 196 L526 196" stroke="#D6C8D1"/>
+          <rect x="600" y="52" width="252" height="112" rx="8" transform="rotate(0.5 726 108)" fill="#F2D58A"/>
+          <rect x="600" y="182" width="252" height="112" rx="8" transform="rotate(-0.4 726 238)" fill="#FFFFFF"/>
+          <path d="M286 152 L324 152" marker-end="url(#s1aAr)"/>
+          <path d="M596 110 C570 110 560 124 536 128" marker-end="url(#s1aAr)"/>
+          <path d="M596 238 C570 238 560 214 536 210" marker-end="url(#s1aAr)"/>
+        </g>
+
+        <text class="s1aP" x="46" y="78">TECHNICAL · what it is</text>
+        <text class="s1aS" x="46" y="102">schema: 7 columns, typed</text>
+        <text class="s1aS" x="46" y="122">lives in: warehouse, marts schema</text>
+        <text class="s1aS" x="46" y="142">built by: a dbt model, daily</text>
+        <text class="s1aS" x="46" y="162">upstream: fct_sales_daily, dim_date</text>
+        <text class="s1aL" x="46" y="196">a parser harvests all of this</text>
+        <text class="s1aS" x="46" y="216">most catalogs start here,</text>
+        <text class="s1aS" x="46" y="234">and too many stop here</text>
+
+        <text class="s1aL" x="346" y="98">fct_sales_weekly</text>
+        <text class="s1aS" x="346" y="128">week_start · date</text>
+        <text class="s1aS" x="346" y="158">net_sales · decimal</text>
+        <text class="s1aS" x="346" y="188">refunds · decimal</text>
+        <text class="s1aS" x="346" y="222">+ 4 more columns</text>
+
+        <text class="s1aB" x="616" y="78">BUSINESS · what it means</text>
+        <text class="s1aL" x="616" y="102">definition: net of VAT and refunds</text>
+        <text class="s1aL" x="616" y="122">owner: Finance analytics</text>
+        <text class="s1aL" x="616" y="142">term: Weekly sales (finance)</text>
+
+        <text class="s1aP" x="616" y="208">OPERATIONAL · how it runs</text>
+        <text class="s1aS" x="616" y="230">last loaded: Monday 06:10</text>
+        <text class="s1aS" x="616" y="250">verified by a person: 210 days ago</text>
+        <text class="s1aS" x="616" y="270">read by: board pack, trading weekly</text>
+
+        <text class="s1aN" x="30" y="318">The DMBOK split as commonly taught. Technical metadata is harvested; business metadata has to be written by a person.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the highlighted panel is the one no connector can fill, and the one every user is actually asking about</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Technical, business, operational: who can produce each<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Technical metadata</strong> describes the data as a system sees it: schemas, column types, where a table lives, which job builds it, which tables it reads. A connector can harvest nearly all of it. The lineage you will meet in session 3 starts life as technical metadata.</p>
+        <p><strong>Business metadata</strong> describes what the data means to the organisation: the definition of a term, who owns it, whether it may be used for a given purpose, which glossary term a column carries. No parser can produce it. Someone has to write it, and someone has to keep it true.</p>
+        <p><strong>Operational metadata</strong> describes the data in motion: when it last loaded, how many rows, whether the run failed, who reads it, when a person last checked it. Most of it is logged automatically; the "last verified by a person" field is the exception that matters.</p>
+        <p>This three-way split is the one taught from DAMA's body of knowledge (DMBOK2, chapter 12, metadata management). The chapter itself was not read for these pages; the split is quoted from study material based on it, so treat the labels as the common teaching rather than the book's exact words.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Why the harvested kind crowds out the written kind<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A catalog rollout that starts with connectors can show 400 tables, every column and type, within a week. The demo looks complete. Then a user searches "weekly sales", finds three tables with similar names and no definitions, and goes back to asking in chat. The catalog was full on the axis nobody was searching.</p>
+        <p>The fix is not more connectors. It is deciding which few assets people actually ask about, and writing their business metadata first: definition, owner, whether it is fit for a board. Session 6 measures this as "questions answered in the catalog", not "assets catalogued".</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The full catalog nobody opens.</strong> A vendor blog on why catalog projects stall (Dataedo, 2025) lists the pattern plainly: teams chase completeness, document everything at once, and lose the users' confidence before the useful entries exist. Its summary line is worth pinning: "Success grows from use, not from volume." It is a vendor's view with no statistics behind it, and it matches the shape of every stalled rollout you are likely to meet.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers the catalog as a product</span>
+      <h2>The catalog answers one question</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Users do not come to a catalog to browse metadata. They come with a number in hand and one question: can I use this? That question has four parts, and a catalog page earns its keep when it answers all four on one screen, faster than a message to a colleague.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two panels. Left, without a catalog: an analyst asks in chat and gets three replies, ops says gross incl. VAT, finance says net of refunds, ecom says online orders only; two days, three answers, no owner. Right, with one catalog page: four questions answered on one screen, what is it, who owns it, where does it come from, can I use it.">
+        <defs>
+          <filter id="s1bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="23" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="s1bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#24121E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s1bH { font: 800 12px Inter, sans-serif; fill: #24121E; }
+          .s1bR { font: 800 12px Inter, sans-serif; fill: #991B1B; }
+          .s1bL { font: 600 12px Inter, sans-serif; fill: #24121E; }
+          .s1bS { font: 400 11px Inter, sans-serif; fill: #5E4A58; }
+          .s1bP { font: 800 11px Inter, sans-serif; fill: #3A062C; }
+          .s1bN { font: 400 12px Inter, sans-serif; fill: #5E4A58; }
+        </style>
+
+        <text class="s1bH" x="40" y="30">"CAN I USE THIS NUMBER?" TWO WAYS TO ANSWER</text>
+
+        <g filter="url(#s1bSk)" fill="none" stroke="#24121E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="50" width="390" height="210" rx="12" transform="rotate(-0.4 235 155)" fill="#FEF2F2" stroke="#FCA5A5"/>
+          <rect x="450" y="50" width="390" height="210" rx="12" transform="rotate(0.4 645 155)" fill="#F8EEF4" stroke="#540A40"/>
+          <circle cx="78" cy="118" r="13"/>
+          <path d="M56 160 C60 140 96 140 100 160"/>
+          <rect x="140" y="92" width="270" height="30" rx="10" transform="rotate(-1 275 107)" fill="#FFFFFF"/>
+          <rect x="140" y="130" width="270" height="30" rx="10" transform="rotate(0.8 275 145)" fill="#FFFFFF"/>
+          <rect x="140" y="168" width="270" height="30" rx="10" transform="rotate(-0.6 275 183)" fill="#FFFFFF"/>
+          <path d="M104 126 L134 112" marker-end="url(#s1bAr)"/>
+          <path d="M466 92 L824 92" stroke="#D6C8D1"/>
+          <path d="M466 130 L824 130" stroke="#D6C8D1"/>
+          <path d="M466 168 L824 168" stroke="#D6C8D1"/>
+          <path d="M466 206 L824 206" stroke="#D6C8D1"/>
+        </g>
+
+        <text class="s1bR" x="58" y="78">Without: ask around</text>
+        <text class="s1bS" x="154" y="111">Ops: gross, incl. VAT</text>
+        <text class="s1bS" x="154" y="149">Finance: net of VAT and refunds</text>
+        <text class="s1bS" x="154" y="187">Ecom: online orders only</text>
+        <text class="s1bR" x="58" y="226">two days, three answers, no owner</text>
+        <text class="s1bS" x="58" y="244">and the next person asks again</text>
+
+        <text class="s1bP" x="468" y="78">With: one catalog page</text>
+        <text class="s1bL" x="468" y="114">What is it?</text>
+        <text class="s1bS" x="600" y="114">net of VAT and refunds</text>
+        <text class="s1bL" x="468" y="152">Who owns it?</text>
+        <text class="s1bS" x="600" y="152">Finance analytics</text>
+        <text class="s1bL" x="468" y="190">Where from?</text>
+        <text class="s1bS" x="600" y="190">5 hops back to the POS feed</text>
+        <text class="s1bL" x="468" y="228">Can I use it?</text>
+        <text class="s1bS" x="600" y="228">certified, freshness shown</text>
+
+        <text class="s1bN" x="40" y="290">Constructed Ferngrove example. The catalog does not pick the right definition; it makes each one findable and owned.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - four questions, one screen; a catalog that answers three of them still sends people back to chat</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>The four questions, and the field that answers each<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <table class="clean">
+          <tr><th>The user asks</th><th>The catalog field</th><th>Kind</th></tr>
+          <tr><td>What is it?</td><td>Description and the glossary term bound to it</td><td>Business</td></tr>
+          <tr><td>Who owns it?</td><td>Owner (a team), steward, contact</td><td>Business</td></tr>
+          <tr><td>Where does it come from, and what reads it?</td><td>Upstream and downstream lineage</td><td>Technical</td></tr>
+          <tr><td>Can I use it for this?</td><td>Certification or tier, freshness, last verified</td><td>Business + operational</td></tr>
+        </table>
+        <p>Read the third column. Two of the four answers need a person. That is the whole reason a catalog is a product and not a crawler: the crawler is the easy half.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Users, jobs and the competitor you are really up against<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Treat the catalog like any internal product. Name its users (analysts finding data, engineers changing it, leaders checking a number before a board), the job each hires it for, and the competitor. The competitor is not another catalog. It is the shortcut: asking the one colleague who knows, or copying last month's query.</p>
+        <p>A catalog wins when its answer is faster and more trustworthy than that shortcut. Faster means the answer is where the user already is (session 6 covers embedding it in the BI tool and chat). Trustworthy means a named owner and a date someone last checked it.</p>
+        <p>The legal inventory side, what personal data sits where and on what basis, is a different job with a different user. It is taught in <a href="https://phoebefu6.github.io/learn-data-governance-with-phoebe/courses/03-know-your-data.html">Data Governance, session 3: know your data ↗</a>. A catalog can hold both, but a catalog built only for the auditor gets read only by the auditor.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Team ownership by default.</strong> OpenMetadata's own documentation recommends that a team, not a person, owns a data asset, "because individual users will only have part of the context". The same reasoning answers "who owns it?" on the catalog page: a team survives a resignation, a person does not.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers the cost of the missing answer</span>
+      <h2>Three weekly sales numbers, one rename</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The missing answer has two costs. The slow one: three teams argue about which number is right, every week, because nobody wrote the definitions down. The sudden one: someone changes a column and something downstream breaks, because nobody could see what read it.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ferngrove's POS line items feed two of the three weekly sales definitions, finance net of VAT and refunds and ops gross incl. VAT; the ecom definition comes from the ecom orders table. The finance metric flows through a manual workbook export into the board pack. The highlighted column net_amount was renamed last quarter and the board pack broke, because no tool had recorded the export edge.">
+        <defs>
+          <filter id="s1cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="37" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s1cHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#540A40" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s1cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#24121E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s1cH { font: 800 12px Inter, sans-serif; fill: #24121E; }
+          .s1cL { font: 600 12px Inter, sans-serif; fill: #24121E; }
+          .s1cS { font: 400 11px Inter, sans-serif; fill: #5E4A58; }
+          .s1cR { font: 800 11px Inter, sans-serif; fill: #991B1B; }
+          .s1cN { font: 400 12px Inter, sans-serif; fill: #5E4A58; }
+        </style>
+
+        <text class="s1cH" x="30" y="26">ONE COLUMN, THREE DEFINITIONS, AND A BREAK NOBODY SAW COMING</text>
+
+        <g filter="url(#s1cSk)" fill="none" stroke="#24121E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="50" width="180" height="104" rx="6" transform="rotate(-0.8 120 102)" fill="url(#s1cHc)"/>
+          <rect x="42" y="84" width="104" height="24" rx="5" transform="rotate(1 94 96)" fill="#F2D58A"/>
+          <rect x="30" y="200" width="180" height="64" rx="6" transform="rotate(0.7 120 232)" fill="url(#s1cHc)"/>
+          <rect x="330" y="50" width="210" height="54" rx="8" transform="rotate(0.5 435 77)" fill="#F8EEF4"/>
+          <rect x="330" y="128" width="210" height="54" rx="8" transform="rotate(-0.4 435 155)" fill="#FFFFFF"/>
+          <rect x="330" y="206" width="210" height="54" rx="8" transform="rotate(0.3 435 233)" fill="#FFFFFF"/>
+          <rect x="590" y="50" width="122" height="54" rx="6" transform="rotate(-1 651 77)" fill="#FFFFFF"/>
+          <rect x="745" y="50" width="110" height="54" rx="6" transform="rotate(1.2 800 77)" fill="#FFFFFF"/>
+          <path d="M214 92 C272 92 282 77 326 77" marker-end="url(#s1cAr)"/>
+          <path d="M214 120 C272 120 282 155 326 155" marker-end="url(#s1cAr)"/>
+          <path d="M214 232 L326 233" marker-end="url(#s1cAr)"/>
+          <path d="M544 77 L586 77" marker-end="url(#s1cAr)"/>
+          <path d="M715 77 L741 77" stroke="#991B1B" stroke-dasharray="5 4" marker-end="url(#s1cAr)"/>
+        </g>
+
+        <text class="s1cL" x="44" y="72">raw.pos_line_items</text>
+        <text class="s1cL" x="52" y="101">net_amount</text>
+        <text class="s1cS" x="44" y="128">vat_amount, qty, sku</text>
+        <text class="s1cS" x="44" y="144">+ 4 more columns</text>
+        <text class="s1cL" x="44" y="226">raw.ecom_orders</text>
+        <text class="s1cS" x="44" y="246">order_total, placed_ts</text>
+
+        <text class="s1cL" x="344" y="74">Weekly sales (finance)</text>
+        <text class="s1cS" x="344" y="92">net of VAT and refunds</text>
+        <text class="s1cL" x="344" y="152">Weekly sales (ops)</text>
+        <text class="s1cS" x="344" y="170">gross, incl. VAT</text>
+        <text class="s1cL" x="344" y="230">Weekly sales (ecom)</text>
+        <text class="s1cS" x="344" y="248">orders placed online</text>
+
+        <text class="s1cL" x="602" y="74">finance</text>
+        <text class="s1cS" x="602" y="92">workbook</text>
+        <text class="s1cL" x="757" y="74">board pack</text>
+        <text class="s1cS" x="757" y="92">CFO, CEO, Board</text>
+
+        <text class="s1cR" x="590" y="140">BROKE LAST QUARTER</text>
+        <text class="s1cS" x="590" y="160">net_amount was renamed upstream</text>
+        <text class="s1cS" x="590" y="178">the export is a manual step</text>
+        <text class="s1cS" x="590" y="196">no tool recorded that edge</text>
+        <text class="s1cS" x="590" y="214">so nobody was warned</text>
+
+        <text class="s1cN" x="30" y="304">Constructed Ferngrove example. Two costs of the missing answer: a weekly argument, and a Monday surprise.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the definitions argue every week; the rename only had to happen once</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Three definitions are not a bug; three unnamed ones are<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Finance reports sales net of VAT and refunds because that is revenue. Store ops reports gross including VAT because that is what crossed the till and what targets were set on. Ecom reports orders placed because that is what its funnel controls. All three are legitimate. The failure is that all three are called "weekly sales" on three dashboards, so every Monday meeting spends its first ten minutes reconciling instead of deciding.</p>
+        <p>The catalog's job is not to declare a winner. It is to give each definition its own name, its own owner and its own glossary term, so that a dashboard tile says which one it shows. Session 2 builds those terms.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The rename, step by step<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The POS vendor shipped an upgrade. One column in the line-items feed changed name. The staging model that read it failed on the next run, the data platform team fixed the model the same morning, and everything in the warehouse went green. What nobody fixed was the finance workbook: an analyst exports the weekly metric into a spreadsheet by hand, and that spreadsheet feeds the board pack. The export had cached the old column name. The board pack showed blanks.</p>
+        <p>Every tool that could have warned someone was blind to that last step, because no tool had ever recorded that the workbook reads the metric. Session 3 names this kind of edge (manual, or dark when nobody writes it down at all), and session 4 measures exactly how much of a change's blast radius sits in edges like it.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Parsers see static SQL, not spreadsheets.</strong> DataHub's documentation on its SQL lineage parser is candid about its limits: it "generally only analyze[s] static table references", so dynamic SQL is out of reach, and anything that happens in a spreadsheet or a hand-run export never reaches a parser at all. The vendor claims 97 to 99 percent accuracy on what it can parse; the edges it cannot see are not in that denominator.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Who owns weekly sales, table by table?</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Five steps, no install. You trace Ferngrove's finance weekly sales from the board pack back to the POS feed, write down who owns each hop as found, then open the bench below to see what that ownership gap means for the rename that broke the board pack. The output is the first artifact of the starter kit: the ownership map.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The eight assets from the POS line items to the board pack, in two rows of four. Owners as found: raw POS line items owned by Store Ops data; the staging table, the intermediate sales lines and fct_sales_daily owned by nobody; fct_sales_weekly, the finance metric, the finance workbook and the board pack owned by Finance analytics.">
+        <defs>
+          <filter id="s1dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="41" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="s1dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#24121E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s1dH { font: 800 12px Inter, sans-serif; fill: #24121E; }
+          .s1dL { font: 600 12px Inter, sans-serif; fill: #24121E; }
+          .s1dS { font: 400 11px Inter, sans-serif; fill: #5E4A58; }
+          .s1dR { font: 800 11px Inter, sans-serif; fill: #991B1B; }
+          .s1dN { font: 400 12px Inter, sans-serif; fill: #5E4A58; }
+        </style>
+
+        <text class="s1dH" x="30" y="26">THE PATH TO THE BOARD PACK, OWNERS AS FOUND</text>
+
+        <g filter="url(#s1dSk)" fill="none" stroke="#24121E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="50" width="180" height="58" rx="8" transform="rotate(-0.6 120 79)" fill="#F8EEF4"/>
+          <rect x="240" y="50" width="180" height="58" rx="8" transform="rotate(0.5 330 79)" fill="#FEF2F2" stroke="#991B1B"/>
+          <rect x="450" y="50" width="180" height="58" rx="8" transform="rotate(-0.4 540 79)" fill="#FEF2F2" stroke="#991B1B"/>
+          <rect x="660" y="50" width="180" height="58" rx="8" transform="rotate(0.6 750 79)" fill="#FEF2F2" stroke="#991B1B"/>
+          <rect x="30" y="172" width="180" height="58" rx="8" transform="rotate(0.4 120 201)" fill="#F8EEF4"/>
+          <rect x="240" y="172" width="180" height="58" rx="8" transform="rotate(-0.5 330 201)" fill="#F8EEF4"/>
+          <rect x="450" y="172" width="180" height="58" rx="8" transform="rotate(0.4 540 201)" fill="#F8EEF4"/>
+          <rect x="660" y="172" width="180" height="58" rx="8" transform="rotate(-0.6 750 201)" fill="#F2D58A"/>
+          <path d="M213 79 L236 79" marker-end="url(#s1dAr)"/>
+          <path d="M423 79 L446 79" marker-end="url(#s1dAr)"/>
+          <path d="M633 79 L656 79" marker-end="url(#s1dAr)"/>
+          <path d="M750 111 L750 140 L120 140 L120 168" marker-end="url(#s1dAr)"/>
+          <path d="M213 201 L236 201" marker-end="url(#s1dAr)"/>
+          <path d="M423 201 L446 201" marker-end="url(#s1dAr)"/>
+          <path d="M633 201 L656 201" marker-end="url(#s1dAr)"/>
+        </g>
+
+        <text class="s1dL" x="44" y="74">raw.pos_line_items</text>
+        <text class="s1dS" x="44" y="94">owner: Store Ops data</text>
+        <text class="s1dL" x="254" y="74">stg.pos_line_items</text>
+        <text class="s1dR" x="254" y="94">owner: nobody</text>
+        <text class="s1dL" x="464" y="74">int.sales_lines</text>
+        <text class="s1dR" x="464" y="94">owner: nobody</text>
+        <text class="s1dL" x="674" y="74">fct_sales_daily</text>
+        <text class="s1dR" x="674" y="94">owner: nobody</text>
+        <text class="s1dL" x="44" y="196">fct_sales_weekly</text>
+        <text class="s1dS" x="44" y="216">owner: Finance analytics</text>
+        <text class="s1dL" x="254" y="196">weekly_sales_finance</text>
+        <text class="s1dS" x="254" y="216">owner: Finance analytics</text>
+        <text class="s1dL" x="464" y="196">finance workbook</text>
+        <text class="s1dS" x="464" y="216">owner: Finance analytics</text>
+        <text class="s1dL" x="674" y="196">board pack</text>
+        <text class="s1dS" x="674" y="216">owner: Finance analytics</text>
+
+        <text class="s1dN" x="30" y="262">Constructed Ferngrove example, owners as found: both ends are owned, the three tables in the middle belong to nobody.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - ownership pools at the ends, where people look; the middle of the pipe, where changes happen, is empty</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Pick the definition and write the question down.</strong> Ownership questions only have answers per definition. Tonight it is the finance one, because it is the one on the board pack.</p>
+        <div class="prompt-box good"><span class="label">★ Step 1 · the question</span>Question: who owns Ferngrove's weekly sales (finance), table by table,
+from the board pack back to the source?
+Definition: sales net of VAT and net of ecom refunds, stores + ecom, by week.
+Not tonight: weekly sales (ops), weekly sales (ecom). Same method, later.</div>
+      </div>
+      <div class="step">
+        <p><strong>Walk the path backwards from the board pack.</strong> Start where people look and follow each "reads from" one hop at a time. On Ferngrove the path from the POS feed to the board pack is eight assets long.</p>
+        <div class="prompt-box good"><span class="label">★ Step 2 · the path, newest to oldest</span>dash.board_pack               reads  export.finance_weekly_xlsx   (manual)
+export.finance_weekly_xlsx    reads  metric.weekly_sales_finance  (manual)
+metric.weekly_sales_finance   reads  mart.fct_sales_weekly        (parsed)
+mart.fct_sales_weekly         reads  mart.fct_sales_daily         (parsed)
+mart.fct_sales_daily          reads  int.sales_lines              (parsed)
+int.sales_lines               reads  stg.pos_line_items           (parsed)
+stg.pos_line_items            reads  raw.pos_line_items           (parsed)</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the ownership map as found.</strong> One row per asset. The "how you know" column matters as much as the owner: an owner you inferred from a commit log is a guess until the team says yes.</p>
+        <div class="prompt-box good"><span class="label">★ Step 3 · ownership map v1 (as found)</span>asset,owner_as_found,how_you_know
+raw.pos_line_items,Store Ops data,named in the ingestion config
+stg.pos_line_items,,nobody; last commit by a contractor who left
+int.sales_lines,,nobody; built by the data platform, never claimed
+mart.fct_sales_daily,,nobody; three teams read it
+mart.fct_sales_weekly,Finance analytics,named in the dbt model description
+metric.weekly_sales_finance,Finance analytics,the metric owner field
+export.finance_weekly_xlsx,Finance analytics,the analyst who runs it
+dash.board_pack,Finance analytics,the BI folder owner</div>
+      </div>
+      <div class="step">
+        <p><strong>Open the bench and see what the gap costs.</strong> The bench below holds the constructed Ferngrove graph. It starts on the rename that broke the board pack, at rung R0, "As found". Open "Who to tell" at the bottom: every truly hit asset, grouped by owner. Then click <strong>R1 Owners assigned</strong> and watch the unowned share fall.</p>
+        <div class="prompt-box good"><span class="label">★ Step 4 · read these off the bench</span>At R0 As found:
+  assets truly hit by the rename ............ 39
+  true blast radius with no owner ........... 79%
+  owners named anywhere on that blast radius  3
+At R1 Owners assigned:
+  true blast radius with no owner ........... 10%
+  owners needed ............................. 6
+Note: at both rungs the catalog reports 0 assets downstream.
+Owners tell you who to call. They do not tell you what breaks.</div>
+      </div>
+      <div class="step">
+        <p><strong>Close the gap with three rules, and write v2.</strong> Assign by rule, not by asking each table in turn, or the map is out of date before it is finished.</p>
+        <div class="prompt-box good"><span class="label">★ Step 5 · ownership map v2 rules</span>1. An owner is a team, never a person. People leave; teams get renamed.
+2. The middle of the pipe belongs to the team that runs the pipeline:
+   stg.* and int.* go to Data platform; fct_sales_daily goes to Finance analytics,
+   because finance defines what "sales" means at the daily grain.
+3. Every orphan gets a dated decision within 30 days: claimed, or deprecated.
+   An orphan with no decision is the next board-pack outage.</div>
+      </div>
+    </div>
+
+    <div class="mcl-bench" data-rung="r0"></div>
+
+    <div class="callout tip">
+      <p><strong>Keep the "how you know" column.</strong> Session 2 turns these owners into a glossary with stewards, and every owner you guessed will be asked to confirm. The ones who say "not mine" are the most useful rows on the sheet.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 2</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Pick the number your leadership looks at most</strong> and trace it back, hop by hop, the way step 2 did. Stop when you reach a system you do not control.</li>
+      <li><strong>Write the ownership map as found</strong> with the "how you know" column. Count the hops with no owner and where they sit: the ends or the middle.</li>
+      <li><strong>Find a second definition of the same number</strong> somewhere in your organisation. Write both definitions in one sentence each. That pair is your first glossary entry next session.</li>
+      <li><strong>On the bench,</strong> pick an asset from your own world's equivalent (a staging table, a metric) and try "Delay the whole table" at R0 and R1. Note what changes and what does not.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and session 1 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · Ferngrove has three definitions of weekly sales. What should the catalog do about it first?</p>
+      <button class="qopt" type="button">A · Pick the finance definition and delete the other two, so there is one truth</button>
+      <button class="qopt" type="button">B · Nothing; definitions are a business problem, not a catalog problem</button>
+      <button class="qopt" type="button">C · Give each definition its own name, owner and glossary term, so a dashboard tile can say which one it shows</button>
+      <button class="qopt" type="button">D · Average the three numbers on the board pack</button>
+      <p class="qwhy">All three definitions answer a legitimate question for their team. The failure is that they share one name. The catalog makes each findable and owned; it does not get to declare a winner, and deleting two would just move the argument into spreadsheets.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">2 · On the bench, the rename of <code>net_amount</code> truly hits 39 assets. At R0 As found, how much of that true blast radius has no owner?</p>
+      <button class="qopt" type="button">A · 10 percent</button>
+      <button class="qopt" type="button">B · 79 percent, and the catalog reports 0 assets downstream</button>
+      <button class="qopt" type="button">C · 0 percent, because the board pack has an owner</button>
+      <button class="qopt" type="button">D · 97 percent</button>
+      <p class="qwhy">79 percent of what truly breaks has nobody to call as found; the ownership drive at R1 brings it to 10 percent. Neither rung shows anything downstream, because owners are business metadata and the blast radius needs lineage. 97 percent is the uncertified share, a different column.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · Which kind of metadata can a connector harvest without a person, and which cannot?</p>
+      <button class="qopt" type="button">A · Schemas, types and run logs can be harvested; the definition and the owner have to be written by someone</button>
+      <button class="qopt" type="button">B · Definitions can be harvested from column names; schemas need a person</button>
+      <button class="qopt" type="button">C · All three kinds can be harvested by a modern catalog</button>
+      <button class="qopt" type="button">D · None of it can be harvested; everything is entered by hand</button>
+      <p class="qwhy">Technical and most operational metadata come from the systems themselves. Business metadata, what a number means and who answers for it, does not exist anywhere until a person writes it. A column called net_sales does not say net of what.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">DAMA-DMBOK2, chapter 12, metadata management</span><span class="note">The business, technical and operational split, quoted from study material based on the book; the chapter itself was not read for these pages</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">OpenMetadata documentation, data ownership</span><span class="note">Team or multiple users as owner; team ownership recommended; read 2026-11-16</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">DataHub documentation, SQL parsing</span><span class="note">Static table references only; the 97 to 99 percent accuracy figure is the vendor's own, with no method given</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Dataedo, why data catalog projects fail (2025)</span><span class="note">Vendor blog, quoted for its framing; it carries no statistics and none are claimed</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The Ferngrove graph and every Ferngrove number</span><span class="note">Constructed for these pages: 108 assets, owners and dates invented; the bench computes from it live</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 1 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Three kinds of metadata</b><span>Technical (what it is), business (what it means), operational (how it runs).</span></div>
+      <div class="cheat-item"><b>Harvested vs written</b><span>Connectors fill technical; only a person can write a definition or accept ownership.</span></div>
+      <div class="cheat-item"><b>The one question</b><span>"Can I use this number?" = what is it, who owns it, where from, fit for this use.</span></div>
+      <div class="cheat-item"><b>Owner = a team</b><span>Never a person. The middle of the pipe belongs to whoever runs the pipe.</span></div>
+      <div class="cheat-item"><b>Name each definition</b><span>Three weekly sales numbers are fine; three called "weekly sales" are not.</span></div>
+      <div class="cheat-item"><b>Owners are not lineage</b><span>At R1 unowned falls 79% to 10%; the catalog still reports 0 assets downstream.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>You have an ownership map with three empty rows in the middle. Session 2 fills it properly: owner versus steward versus custodian, five glossary terms bound to real columns with a reviewer, certification badges, and the argument nobody has settled, whether ownership should sit with one central team or with every domain.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 1 of 6 · learn-metadata-catalog-lineage-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="../index.html">← Course home</a> &nbsp;·&nbsp; <a href="02-owners-stewards-and-a-glossary.html">Next: Owners, stewards and a glossary people use →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/mcl-sample.js?v=1"></script>
+<script src="../assets/mcl-live.js?v=2"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 3 of 6. Table and column lineage, the four ways an edge gets recorded (parsed, emitted, manual, dark), and the OpenLineage run, job, dataset and facet model. Constructed Ferngrove grocery case.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Lineage: the graph behind every dashboard - learn metadata, catalog and lineage with phoebe">
+<meta property="og:description" content="Session 3 of 6. Draw Ferngrove's ecom order path by hand, tag every edge by who records it, then write it as an OpenLineage START and COMPLETE event pair.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-metadata-catalog-lineage-with-phoebe/courses/03-lineage-the-graph-behind-the-dashboard.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-metadata-catalog-lineage-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lineage: the graph behind every dashboard - learn metadata, catalog and lineage with phoebe">
+<meta name="twitter:description" content="Session 3 of 6. Table vs column lineage, parsed vs emitted, and one OpenLineage event pair written by hand.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-metadata-catalog-lineage-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 3 · Lineage: the graph behind every dashboard - learn metadata, catalog and lineage with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=2">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-metadata-catalog-lineage-with-phoebe</a> / Session 3 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Metadata, Catalog &amp; Lineage with Phoebe · Session 3 of 6</div>
+    <h1>Lineage: the graph <span class="accent">behind every dashboard</span></h1>
+    <p class="sub">Every dashboard tile is the last stop on a path nobody drew. Somewhere upstream a staging table reads a raw feed, a join pulls in refunds, a scheduled job copies the result into a partner feed. Tonight we draw that path for Ferngrove's ecom orders, first by hand, then at column level, then as the two events a running job would send about itself. Along the way you learn the four ways an edge gets into a catalog, and which of them lies.</p>
+    <div class="chip-row">
+      <span class="chip level">🟡 Core</span>
+      <span class="chip audience">Data leads and governance owners</span>
+      <span class="chip audience">Data and analytics engineers</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Table, column, parsed, emitted</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: order to dashboard, then OpenLineage</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Session 1 gave Ferngrove an ownership map; session 2 gave it a glossary. Both answer "what is this, and who answers for it". Neither answers "where did this number come from, and what reads it". That is lineage: a graph of assets joined by edges that say "this was built from that". The catalog is only as honest as the edges it holds, so tonight is about where edges come from and what each source cannot see.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = do it yourself</span>
+    </div>
+
+    <div class="callout example">
+      <span class="ex-pill">Constructed Ferngrove example</span>
+      <p><strong>Ferngrove Market</strong> is a constructed grocery chain. Its lineage graph is constructed too: 108 assets and 149 edges, from 14 raw tables through staging, intermediate, marts and metrics to 34 dashboards. Tonight we work one slice of it, the ecom path: online orders and their refunds, through <code>mart.fct_ecom_orders</code> and the ecom weekly sales metric, to five dashboards and one partner feed. Every table, column, event and identifier on this page is invented for teaching.</p>
+    </div>
+
+    <p>Three neighbours own parts of this ground, and tonight does not repeat them. Lineage used during an incident, to find what broke and what it reached, is taught in <a href="https://phoebefu6.github.io/learn-data-observability-with-phoebe/courses/b7-lineage-blast-radius.html">Data Observability, builder session 7 ↗</a>. How dbt's <code>ref</code> builds a DAG, and how to model with it, is <a href="https://phoebefu6.github.io/learn-analytics-engineering-with-phoebe/courses/b4-ref-and-the-dag.html">Analytics Engineering, builder session 4 ↗</a>. The executive version of following one order to a dashboard is <a href="https://phoebefu6.github.io/learn-data-pipelines-with-phoebe/courses/01-follow-the-order.html">Data Pipelines, session 1 ↗</a>. Here dbt is one lineage source among several, and the graph itself is the subject.</p>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> Ferngrove's lineage graph for the ecom path, drawn by hand at table and column level, with every edge tagged by who or what records it, and written out as one OpenLineage START and COMPLETE event pair with a column lineage facet. Plus a short list of what that graph still cannot see.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers table and column lineage, and the column lineage facet</span>
+      <h2>Table lineage, column lineage</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Lineage comes in two grains. Table grain says "B reads A". Column grain says "B.x is computed from A.y". The first is cheap and tells you something might be affected. The second tells you what is, and it is the only grain that can show a join key doing its quiet work.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 488" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The same hop drawn twice. Top, table grain: stg.ecom_orders and int.returns each have one arrow into mart.fct_ecom_orders, with no columns. Bottom, column grain: stg.ecom_orders.order_total maps to fct_ecom_orders.order_total as DIRECT IDENTITY; int.returns.refunds maps to fct_ecom_orders.refunds as DIRECT IDENTITY; int.returns.order_id, the join key, is highlighted and feeds refunds as an INDIRECT JOIN dependency.">
+        <defs>
+          <filter id="s3aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="31" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s3aHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#540A40" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s3aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#24121E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s3aH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #24121E; }
+          .s3aL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #24121E; }
+          .s3aS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #5E4A58; }
+          .s3aB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #6A4A00; }
+          .s3aA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #540A40; }
+          .s3aN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #5E4A58; }
+        </style>
+
+        <text class="s3aH" x="30" y="30">TABLE GRAIN · B READS A</text>
+        <text class="s3aS" x="220" y="30">Constructed Ferngrove example: the hop that builds fct_ecom_orders</text>
+
+        <g filter="url(#s3aSk)" fill="none" stroke="#24121E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="52" width="200" height="36" rx="6" transform="rotate(-0.8 140 70)" fill="#FFFFFF"/>
+          <rect x="40" y="100" width="200" height="36" rx="6" transform="rotate(0.7 140 118)" fill="#FFFFFF"/>
+          <rect x="580" y="74" width="250" height="40" rx="6" transform="rotate(0.5 705 94)" fill="#F8EEF4"/>
+          <path d="M244 70 C400 70 430 88 576 90" marker-end="url(#s3aAr)"/>
+          <path d="M244 118 C400 118 430 100 576 98" marker-end="url(#s3aAr)"/>
+          <path d="M30 166 L850 166" stroke="#D6C8D1"/>
+          <rect x="40" y="196" width="220" height="136" rx="6" transform="rotate(-0.4 150 264)" fill="url(#s3aHc)"/>
+          <rect x="44" y="260" width="212" height="20" rx="4" fill="#FFFFFF"/>
+          <rect x="40" y="350" width="220" height="96" rx="6" transform="rotate(0.4 150 398)" fill="url(#s3aHc)"/>
+          <rect x="44" y="374" width="212" height="20" rx="4" fill="#F2D58A"/>
+          <rect x="44" y="396" width="212" height="20" rx="4" fill="#FFFFFF"/>
+          <rect x="580" y="196" width="250" height="156" rx="6" transform="rotate(0.3 705 274)" fill="#F8EEF4"/>
+          <path d="M262 270 L576 270" marker-end="url(#s3aAr)"/>
+          <path d="M262 406 C400 406 460 340 576 334" marker-end="url(#s3aAr)"/>
+          <path d="M262 384 C350 366 450 340 576 330" stroke-dasharray="6 5" marker-end="url(#s3aAr)"/>
+        </g>
+
+        <text class="s3aL" x="54" y="75">stg.ecom_orders</text>
+        <text class="s3aL" x="54" y="123">int.returns</text>
+        <text class="s3aL" x="594" y="99">mart.fct_ecom_orders</text>
+        <text class="s3aS" x="290" y="146">two arrows, no columns: a change to any upstream column looks like it hits everything</text>
+
+        <text class="s3aH" x="30" y="188">COLUMN GRAIN · B.x IS COMPUTED FROM A.y</text>
+
+        <text class="s3aL" x="54" y="214">stg.ecom_orders</text>
+        <text class="s3aS" x="54" y="234">order_id</text>
+        <text class="s3aS" x="54" y="254">status</text>
+        <text class="s3aL" x="54" y="275">order_total</text>
+        <text class="s3aS" x="54" y="298">delivery_fee</text>
+        <text class="s3aS" x="54" y="318">order_date</text>
+
+        <text class="s3aL" x="54" y="368">int.returns</text>
+        <text class="s3aB" x="54" y="389">order_id (join key)</text>
+        <text class="s3aL" x="54" y="411">refunds</text>
+        <text class="s3aS" x="54" y="436">+ sku, order_date</text>
+
+        <text class="s3aL" x="594" y="214">mart.fct_ecom_orders</text>
+        <text class="s3aS" x="594" y="236">order_id</text>
+        <text class="s3aS" x="594" y="256">status</text>
+        <text class="s3aL" x="594" y="276">order_total</text>
+        <text class="s3aS" x="594" y="296">delivery_fee</text>
+        <text class="s3aS" x="594" y="316">order_date</text>
+        <text class="s3aL" x="594" y="338">refunds</text>
+
+        <text class="s3aA" x="350" y="262">DIRECT · IDENTITY</text>
+        <text class="s3aB" x="296" y="350">INDIRECT · JOIN</text>
+        <text class="s3aA" x="380" y="430">DIRECT · IDENTITY</text>
+
+        <text class="s3aN" x="30" y="474">The join key never lands in refunds, yet a bad order_id silently changes which refunds land on which order.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - table grain draws two arrows; column grain shows which values move, and the join key that steers them without being copied</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Two grains, and what each one can answer<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Table lineage</strong> records that <code>mart.fct_ecom_orders</code> reads <code>stg.ecom_orders</code> and <code>int.returns</code>. Ask it "what breaks if I rename <code>delivery_fee</code>?" and it can only say "everything downstream of this table, maybe". That answer is safe and noisy: it pages people who were never at risk.</p>
+        <p><strong>Column lineage</strong> records that <code>fct_ecom_orders.order_total</code> comes from <code>stg.ecom_orders.order_total</code>, and <code>refunds</code> from <code>int.returns.refunds</code>. Now the rename question has a short answer: only the assets that read <code>delivery_fee</code>. Session 4 measures exactly how much noise the table grain adds on Ferngrove's graph.</p>
+        <p>The trap at column grain is the join. <code>int.returns.order_id</code> is not copied into <code>refunds</code>, yet if it is wrong, refunds land on the wrong orders. A good column lineage model records that kind of dependency separately from the value that moves.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>OpenLineage's column lineage facet, DIRECT and INDIRECT<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>OpenLineage carries column lineage as a dataset facet called <code>columnLineage</code> (schema 1-2-0, as read on 2026-11-16, re-check before relying on it). It "maps output fields into input fields used to evaluate them". Each input field names its dataset by namespace and name, its field, and a list of transformations.</p>
+        <table class="clean">
+          <tr><th>Type</th><th>Subtypes</th><th>What it means</th></tr>
+          <tr><td>DIRECT</td><td>IDENTITY, TRANSFORMATION, AGGREGATION</td><td>The input value becomes the output value: copied as is, computed from, or summed into</td></tr>
+          <tr><td>INDIRECT</td><td>JOIN, GROUP_BY, FILTER, SORT, WINDOW, CONDITIONAL</td><td>The input decides which rows or how, without its value landing in the output field</td></tr>
+        </table>
+        <p>A transformation also carries a <code>masking</code> flag, so a hashed or redacted column can say so. For Ferngrove: <code>order_total</code> into <code>fct_ecom_orders</code> is DIRECT/IDENTITY; <code>order_total</code> into the weekly metric's <code>value</code> is DIRECT/AGGREGATION; <code>order_date</code> there is INDIRECT/GROUP_BY, because it decides the week a sale counts in.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>dbt's column lineage sees select lists, not joins.</strong> dbt's own documentation says its column-level lineage "relies on SQL parsing", cannot parse Python models, and "doesn't reflect other usage like joins and filters". In dbt Catalog it needs an Enterprise or Enterprise+ plan; locally it needs dbt v2 with strict static analysis (plan gates as read on 2026-11-16, re-check before relying on them). So the INDIRECT edge in the figure above, the join key, is exactly the edge that tool does not draw.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers parsed, emitted and manual lineage, and dark edges</span>
+      <h2>Parsed, emitted, manual, and dark</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">An edge gets into the catalog in one of three ways, or not at all. Something reads the SQL afterwards (parsed). The running job reports what it read and wrote (emitted). A person types it in (manual). Or nobody records it (dark). Each way has a blind spot, and the blind spots do not overlap.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 432" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ferngrove's warehouse layers left to right: raw 14 tables, staging 14, intermediate 7, marts 14, metrics 12, dashboards 34, joined by solid parsed edges. Below: a Spark job and an Airflow export joined by thick emitted edges; a finance workbook joined by dashed manual edges; a pricing notebook, highlighted, joined by a dotted dark edge. Legend: parsed 106 edges recorded by a SQL parser, emitted 20 by the running job, manual 17 by a person, dark 6 by nobody.">
+        <defs>
+          <filter id="s3bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="47" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s3bHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#540A40" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s3bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#24121E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s3bH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #24121E; }
+          .s3bL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #24121E; }
+          .s3bS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #5E4A58; }
+          .s3bB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #6A4A00; }
+          .s3bV { font: 800 16px Inter, -apple-system, "Segoe UI", sans-serif; fill: #3A062C; }
+          .s3bN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #5E4A58; }
+        </style>
+
+        <text class="s3bH" x="30" y="30">FERNGROVE'S 149 EDGES, BY WHO OR WHAT RECORDS THEM</text>
+
+        <g filter="url(#s3bSk)" fill="none" stroke="#24121E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="56" width="120" height="54" rx="6" transform="rotate(-0.6 90 83)" fill="url(#s3bHc)"/>
+          <rect x="170" y="56" width="120" height="54" rx="6" transform="rotate(0.5 230 83)" fill="#FFFFFF"/>
+          <rect x="310" y="56" width="120" height="54" rx="6" transform="rotate(-0.4 370 83)" fill="#FFFFFF"/>
+          <rect x="450" y="56" width="120" height="54" rx="6" transform="rotate(0.6 510 83)" fill="#F8EEF4"/>
+          <rect x="590" y="56" width="120" height="54" rx="6" transform="rotate(-0.5 650 83)" fill="#F8EEF4"/>
+          <rect x="730" y="56" width="120" height="54" rx="6" transform="rotate(0.4 790 83)" fill="#FFFFFF"/>
+          <path d="M152 83 L166 83" marker-end="url(#s3bAr)"/>
+          <path d="M292 83 L306 83" marker-end="url(#s3bAr)"/>
+          <path d="M432 83 L446 83" marker-end="url(#s3bAr)"/>
+          <path d="M572 83 L586 83" marker-end="url(#s3bAr)"/>
+          <path d="M712 83 L726 83" marker-end="url(#s3bAr)"/>
+
+          <rect x="60" y="188" width="150" height="54" rx="6" transform="rotate(1.5 135 215)" fill="#FFFFFF"/>
+          <rect x="270" y="188" width="150" height="54" rx="6" transform="rotate(-1.8 345 215)" fill="#F2D58A"/>
+          <rect x="460" y="188" width="150" height="54" rx="6" transform="rotate(1.2 535 215)" fill="#FFFFFF"/>
+          <rect x="650" y="188" width="150" height="54" rx="6" transform="rotate(-1.4 725 215)" fill="#FFFFFF"/>
+          <path d="M90 114 L118 184" stroke="#7A1C5E" stroke-width="3.5" marker-end="url(#s3bAr)"/>
+          <path d="M200 186 C260 134 400 128 456 114" stroke="#7A1C5E" stroke-width="3.5" marker-end="url(#s3bAr)"/>
+          <path d="M540 114 L536 184" stroke="#7A1C5E" stroke-width="3.5" marker-end="url(#s3bAr)"/>
+          <path d="M490 114 L370 184" stroke="#5E4A58" stroke-dasharray="2 6" marker-end="url(#s3bAr)"/>
+          <path d="M650 114 L690 184" stroke-dasharray="8 6" marker-end="url(#s3bAr)"/>
+          <path d="M770 186 L800 114" stroke-dasharray="8 6" marker-end="url(#s3bAr)"/>
+
+          <path d="M30 300 L90 300"/>
+          <path d="M30 326 L90 326" stroke="#7A1C5E" stroke-width="3.5"/>
+          <path d="M30 352 L90 352" stroke-dasharray="8 6"/>
+          <path d="M30 378 L90 378" stroke="#5E4A58" stroke-dasharray="2 6"/>
+        </g>
+
+        <text class="s3bL" x="42" y="80">raw</text>
+        <text class="s3bS" x="42" y="99">14 tables</text>
+        <text class="s3bL" x="182" y="80">staging</text>
+        <text class="s3bS" x="182" y="99">14 tables</text>
+        <text class="s3bL" x="322" y="80">intermediate</text>
+        <text class="s3bS" x="322" y="99">7 tables</text>
+        <text class="s3bL" x="462" y="80">marts</text>
+        <text class="s3bS" x="462" y="99">14 tables</text>
+        <text class="s3bL" x="602" y="80">metrics</text>
+        <text class="s3bS" x="602" y="99">12 metrics</text>
+        <text class="s3bL" x="742" y="80">dashboards</text>
+        <text class="s3bS" x="742" y="99">34 dashboards</text>
+
+        <text class="s3bL" x="74" y="212">Spark job</text>
+        <text class="s3bS" x="74" y="231">emits as it runs</text>
+        <text class="s3bL" x="284" y="212">pricing notebook</text>
+        <text class="s3bB" x="284" y="231">nobody recorded it</text>
+        <text class="s3bL" x="474" y="212">Airflow export</text>
+        <text class="s3bS" x="474" y="231">emits as it runs</text>
+        <text class="s3bL" x="664" y="212">finance workbook</text>
+        <text class="s3bS" x="664" y="231">typed in by a person</text>
+
+        <text class="s3bH" x="30" y="278">FOUR EDGE CLASSES · SIMULATED ASSIGNMENT</text>
+        <text class="s3bL" x="104" y="304">parsed</text>
+        <text class="s3bV" x="186" y="305">106</text>
+        <text class="s3bS" x="240" y="304">a SQL parser: query logs, view definitions, the dbt manifest</text>
+        <text class="s3bL" x="104" y="330">emitted</text>
+        <text class="s3bV" x="186" y="331">20</text>
+        <text class="s3bS" x="240" y="330">the running job: OpenLineage events from Airflow, Spark, dbt-ol, Flink</text>
+        <text class="s3bL" x="104" y="356">manual</text>
+        <text class="s3bV" x="186" y="357">17</text>
+        <text class="s3bS" x="240" y="356">a person: a UI edit in OpenMetadata or DataHub, a row in a spreadsheet</text>
+        <text class="s3bL" x="104" y="382">dark</text>
+        <text class="s3bV" x="186" y="383">6</text>
+        <text class="s3bS" x="240" y="382">nobody: the edge exists, and no tool or person ever wrote it down</text>
+
+        <text class="s3bN" x="30" y="414">Constructed Ferngrove example; the method per edge is simulated, and your numbers will differ.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - four line styles, four recorders; the highlighted notebook is the edge no tool and no person will ever show you</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Parsed: reading the SQL after the fact<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A parser reads SQL that already exists: the warehouse query log, view definitions, the dbt manifest. In dbt, <code>ref</code> lets dbt "automatically build the dependency graph" and <code>source()</code> "creates a dependency between the model and the source table", so a dbt project hands a parser most of its table edges for free. It is the cheapest lineage there is, and on Ferngrove it covers 106 of 149 edges.</p>
+        <p>Its blind spots are specific and worth learning by name:</p>
+        <ul>
+          <li><strong>Dynamic SQL.</strong> DataHub's parser, built on sqlglot, "generally only analyze[s] static table references". A table name assembled in code is invisible.</li>
+          <li><strong><code>SELECT *</code>.</strong> Expanding the star needs a correct schema for the source. On Ferngrove, <code>stg.ecom_order_lines</code> is written as <code>SELECT *</code> plus two aliases, so its parsed edge carries no column detail: the catalog knows the table hop, not that <code>refund_amount</code> became <code>refunds</code>.</li>
+          <li><strong>Hard cases.</strong> DataHub documents UNNEST and multi-statement SQL as unsupported for column lineage, and no column lineage for <code>MERGE INTO</code>.</li>
+          <li><strong>dbt-specific gaps.</strong> dbt cannot parse Python models. A hardcoded table name instead of <code>ref</code> breaks the graph, and a <code>ref</code> hidden in a branch that is never evaluated is missed; dbt's fix is a <code>-- depends_on: {{ ref(...) }}</code> comment.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Emitted: the job reports itself<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Emitted lineage comes from the running job. As it starts and finishes, it sends OpenLineage events naming its inputs and outputs. Because it describes what actually ran, it sees code a SQL parser never reads: a Spark job, an Airflow task that copies a file.</p>
+        <ul>
+          <li><strong>Airflow</strong> has an official provider, <code>apache-airflow-providers-openlineage</code>.</li>
+          <li><strong>Spark</strong> uses the <code>OpenLineageSparkListener</code>; "Column-level lineage for Spark is turned on by default".</li>
+          <li><strong>dbt</strong> has <code>dbt-ol</code>, "a 1:1 drop-in replacement for the standard dbt command", which reads dbt's JSON artifacts after the run and emits events from them.</li>
+          <li><strong>Flink</strong>, Hive, Presto, Trino, Great Expectations and Feast are also listed integrations.</li>
+        </ul>
+        <p>The blind spot: emitted lineage only exists for jobs someone instrumented. A job nobody wired up sends nothing, and nothing looks exactly like no dependency.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Manual and dark: the edges people own<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Manual</strong> edges are typed in by a person. OpenMetadata and DataHub both let you add or remove lineage edges in the UI; teams also keep them in spreadsheets or export docs. They are the only way to record a hand-run export or a workbook, which is why session 1's board-pack workbook was one. Their weakness is time: a manual edge is true the day it is written, and nobody is told when the export behind it changes.</p>
+        <p><strong>Dark</strong> edges exist in the world and nowhere in the catalog. A notebook that reads a mart, an analyst's scheduled query, a spreadsheet pulled by hand from a dashboard. On Ferngrove there are 6 of 149, and session 4 shows they are not rare in effect: they are where the last few assets of a blast radius hide.</p>
+        <p>The professional norm: tag every edge in the catalog with how it got there. An edge without a source tag cannot be trusted or audited, because nobody knows what would make it stale.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>A vendor number with a missing denominator.</strong> DataHub's documentation claims "97-99% accuracy" for its SQL parser, with no method given. Treat it as a vendor claim. Even taken at face value, it is accuracy on SQL the parser received; Spark code, Python models, spreadsheets and dark edges never enter that denominator, so a high parse accuracy and a low share of the true graph can both be true at once.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers the OpenLineage object model, run cycle and naming</span>
+      <h2>OpenLineage: run, job, dataset, facets</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">OpenLineage describes itself as "an open platform for collection and analysis of data lineage". Its whole model fits on one card: a job runs, each run sends events, each event names the datasets it read and wrote, and facets carry everything else. Learn the model once and every emitting integration reads the same.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two RunEvent cards for one constructed run of the job ferngrove.fct_ecom_orders. The START card lists eventTime, run.runId, job namespace and name, inputs staging.ecom_orders and intermediate.returns, output marts.fct_ecom_orders, producer and schemaURL. The COMPLETE card shares the same runId and job, and its output carries a highlighted columnLineage facet: order_total from staging.ecom_orders DIRECT IDENTITY, refunds from intermediate.returns DIRECT IDENTITY, and order_id from intermediate.returns INDIRECT JOIN. A timeline below: one START, RUNNING events in between, then exactly one of COMPLETE, ABORT or FAIL.">
+        <defs>
+          <filter id="s3cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="53" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s3cHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#540A40" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s3cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#24121E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s3cH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #24121E; }
+          .s3cL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #24121E; }
+          .s3cS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #5E4A58; }
+          .s3cB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #6A4A00; }
+          .s3cA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #540A40; }
+          .s3cN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #5E4A58; }
+        </style>
+
+        <text class="s3cH" x="30" y="30">ONE RUN, TWO EVENTS, ONE runId</text>
+        <text class="s3cS" x="270" y="30">Constructed Ferngrove example: the job that builds fct_ecom_orders</text>
+
+        <g filter="url(#s3cSk)" fill="none" stroke="#24121E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="50" width="390" height="310" rx="10" transform="rotate(-0.4 225 205)" fill="#FFFFFF"/>
+          <rect x="460" y="50" width="390" height="310" rx="10" transform="rotate(0.4 655 205)" fill="#F8EEF4"/>
+          <path d="M44 84 L406 84" stroke="#D6C8D1"/>
+          <path d="M474 84 L836 84" stroke="#D6C8D1"/>
+          <rect x="474" y="206" width="362" height="142" rx="8" transform="rotate(-0.5 655 277)" fill="#F2D58A"/>
+          <path d="M412 118 C432 104 446 104 470 118" stroke="#540A40" marker-end="url(#s3cAr)"/>
+          <path d="M60 404 L820 404" marker-end="url(#s3cAr)"/>
+          <circle cx="90" cy="404" r="6" fill="#FFFFFF"/>
+          <circle cx="400" cy="404" r="5" fill="#FFFFFF" stroke-dasharray="3 3"/>
+          <circle cx="700" cy="404" r="6" fill="#FFFFFF"/>
+        </g>
+
+        <text class="s3cA" x="46" y="74">RunEvent · eventType START</text>
+        <text class="s3cL" x="46" y="104">eventTime</text>
+        <text class="s3cS" x="150" y="104">2026-11-16T05:00:02Z</text>
+        <text class="s3cL" x="46" y="124">run.runId</text>
+        <text class="s3cS" x="150" y="124">0193a6c2-...-5e8f1a2b4c6d</text>
+        <text class="s3cL" x="46" y="146">job</text>
+        <text class="s3cS" x="150" y="146">ferngrove-dbt · ferngrove.fct_ecom_orders</text>
+        <text class="s3cL" x="46" y="170">inputs</text>
+        <text class="s3cS" x="150" y="170">ferngrove.staging.ecom_orders</text>
+        <text class="s3cS" x="150" y="188">ferngrove.intermediate.returns</text>
+        <text class="s3cL" x="46" y="212">outputs</text>
+        <text class="s3cS" x="150" y="212">ferngrove.marts.fct_ecom_orders</text>
+        <text class="s3cL" x="46" y="236">producer</text>
+        <text class="s3cS" x="150" y="236">git.ferngrove.example/data/ferngrove-dbt</text>
+        <text class="s3cL" x="46" y="258">schemaURL</text>
+        <text class="s3cS" x="150" y="258">spec 2-0-2 · RunEvent</text>
+        <text class="s3cS" x="46" y="300">every dataset: namespace + name</text>
+        <text class="s3cS" x="46" y="318">postgres://warehouse.ferngrove.example:5432</text>
+        <text class="s3cS" x="46" y="336">+ {database}.{schema}.{table}</text>
+
+        <text class="s3cA" x="476" y="74">RunEvent · eventType COMPLETE</text>
+        <text class="s3cL" x="476" y="104">eventTime</text>
+        <text class="s3cS" x="580" y="104">2026-11-16T05:03:41Z</text>
+        <text class="s3cL" x="476" y="124">run.runId</text>
+        <text class="s3cS" x="580" y="124">0193a6c2-...-5e8f1a2b4c6d</text>
+        <text class="s3cL" x="476" y="146">job</text>
+        <text class="s3cS" x="580" y="146">same namespace and name</text>
+        <text class="s3cL" x="476" y="170">inputs</text>
+        <text class="s3cS" x="580" y="170">the same two datasets</text>
+        <text class="s3cL" x="476" y="194">outputs</text>
+        <text class="s3cS" x="580" y="194">ferngrove.marts.fct_ecom_orders</text>
+        <text class="s3cB" x="490" y="228">facets.columnLineage (1-2-0)</text>
+        <text class="s3cL" x="490" y="252">order_total ← staging.ecom_orders</text>
+        <text class="s3cS" x="490" y="268">DIRECT · IDENTITY</text>
+        <text class="s3cL" x="490" y="292">refunds ← intermediate.returns</text>
+        <text class="s3cS" x="490" y="308">DIRECT · IDENTITY</text>
+        <text class="s3cL" x="490" y="330">refunds ← returns.order_id</text>
+        <text class="s3cB" x="690" y="330">INDIRECT · JOIN</text>
+
+        <text class="s3cL" x="70" y="430">START</text>
+        <text class="s3cS" x="352" y="430">RUNNING · in between</text>
+        <text class="s3cL" x="610" y="430">one of COMPLETE, ABORT, FAIL</text>
+        <text class="s3cN" x="30" y="458">"It is required to issue 1 START event and 1 of [ COMPLETE, ABORT, FAIL ] event per run."</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the runId stitches the two events into one run; the column facet on the output is where column lineage actually travels</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Three entities, one event shape<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The object model, in the spec's own words: "A Run is an instance of a Job that represents one of its occurrences in time." "A Job is a process that consumes or produces Datasets." "A Dataset is an abstract representation of data." Jobs and datasets are identified by a unique name within a namespace; the client keeps the same <code>runId</code> across every event of a run.</p>
+        <p>Every message is a RunEvent with the same fields: <code>eventType</code>, <code>eventTime</code>, <code>run.runId</code>, <code>job</code> (namespace and name), <code>inputs</code>, <code>outputs</code>, <code>producer</code> and <code>schemaURL</code>. The <code>eventType</code> is one of START, RUNNING, COMPLETE, ABORT, FAIL or OTHER, and the rule is strict: "It is required to issue 1 START event and 1 of [ COMPLETE, ABORT, FAIL ] event per run." A run with a START and no terminal event is a run that never told you how it ended.</p>
+        <p>Everything else is a <strong>facet</strong>. Facets extend all three entities, in five families: job, run, dataset, input dataset and output dataset. Column lineage is a dataset facet; that is why it rides on the output in the figure.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Naming, Marquez, and where the events land<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Naming is identity.</strong> Two events describe the same dataset only if they spell it the same way. The naming conventions fix that: for Postgres the namespace is <code>postgres://{host}:{port}</code> and the name is <code>{database}.{schema}.{table}</code>; for BigQuery the namespace is <code>bigquery</code> and the name is <code>{project id}.{dataset name}.{table name}</code>; an Airflow task's job name is <code>{dag_id}.{task_id}</code>. An emitter that invents its own spelling creates a second, disconnected copy of the table in the graph.</p>
+        <p><strong>Marquez</strong> is "the reference implementation of OpenLineage": it collects dataset, job and run metadata, runs on PostgreSQL 14 and is Apache-2.0. It is the place to see raw events land before a full catalog is involved.</p>
+        <p><strong>Catalogs accept the events too.</strong> OpenMetadata has an OpenLineage connector that consumes events from Kafka or AWS Kinesis, and a REST API that accepts OpenLineage events. DataHub accepts OpenLineage events on a REST endpoint. Session 5 compares the two tools properly.</p>
+        <p>Versions as read on 2026-11-16, re-check before relying on them: the docs site shows 1.55.0 and the core JSON schema is spec 2-0-2. OpenLineage is an LF AI &amp; Data Foundation Graduate project under Apache-2.0; the graduation date of July 2023 is reported, not read.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Spark arrives with columns switched on.</strong> The OpenLineage Spark integration attaches as a listener, <code>OpenLineageSparkListener</code>, and its documentation states "Column-level lineage for Spark is turned on by default". That is the practical case for emitted lineage: the jobs a SQL parser cannot read at all are the ones that can describe themselves at column grain.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Order to dashboard, then OpenLineage</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Six steps, no install, a pen and a text editor. You draw Ferngrove's ecom path from the raw orders table to the ecom daily dashboard, add column detail for the two numbers that matter, tag every edge by who records it, write the job that builds <code>fct_ecom_orders</code> as one START and one COMPLETE event, and finish with the honest part: what the graph still cannot see.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 422" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ferngrove's ecom lineage graph. raw.ecom_orders to stg.ecom_orders; raw.ecom_order_lines to stg.ecom_order_lines by a SELECT star edge with table detail only; both staging tables to int.returns; stg.ecom_orders and int.returns to mart.fct_ecom_orders; fct_ecom_orders to metric.weekly_sales_ecom; the metric to three dashboards, ecom_daily highlighted, trading_weekly and channel_mix; fct_ecom_orders to two dashboards, ecom_returns and delivery_fees; fct_ecom_orders and the metric to export.ecom_trading_feed by thick emitted edges. Twelve parsed edges, two emitted.">
+        <defs>
+          <filter id="s3dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="59" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s3dHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#540A40" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s3dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#24121E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s3dH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #24121E; }
+          .s3dL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #24121E; }
+          .s3dS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #5E4A58; }
+          .s3dB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #6A4A00; }
+          .s3dN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #5E4A58; }
+        </style>
+
+        <text class="s3dH" x="20" y="30">THE ECOM PATH, DRAWN BY HAND</text>
+        <text class="s3dS" x="250" y="30">Constructed Ferngrove example: the main path, 14 edges</text>
+
+        <g filter="url(#s3dSk)" fill="none" stroke="#24121E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="20" y="60" width="150" height="48" rx="6" transform="rotate(-1.2 95 84)" fill="url(#s3dHc)"/>
+          <rect x="20" y="130" width="150" height="48" rx="6" transform="rotate(1 95 154)" fill="url(#s3dHc)"/>
+          <rect x="194" y="60" width="150" height="48" rx="6" transform="rotate(0.8 269 84)" fill="#FFFFFF"/>
+          <rect x="194" y="130" width="150" height="48" rx="6" transform="rotate(-0.9 269 154)" fill="#FFFFFF"/>
+          <rect x="368" y="130" width="150" height="48" rx="6" transform="rotate(1.1 443 154)" fill="#FFFFFF"/>
+          <rect x="542" y="95" width="150" height="48" rx="6" transform="rotate(-0.7 617 119)" fill="#F8EEF4"/>
+          <rect x="716" y="60" width="150" height="48" rx="6" transform="rotate(1.3 791 84)" fill="#FFFFFF"/>
+          <rect x="716" y="170" width="150" height="48" rx="6" transform="rotate(-1 791 194)" fill="#F8EEF4"/>
+          <rect x="20" y="300" width="150" height="48" rx="6" transform="rotate(0.9 95 324)" fill="#FFFFFF"/>
+          <rect x="194" y="300" width="150" height="48" rx="6" transform="rotate(-1.1 269 324)" fill="#FFFFFF"/>
+          <rect x="368" y="300" width="150" height="48" rx="6" transform="rotate(1.4 443 324)" fill="#F2D58A"/>
+          <rect x="542" y="300" width="150" height="48" rx="6" transform="rotate(-0.8 617 324)" fill="#FFFFFF"/>
+          <rect x="716" y="300" width="150" height="48" rx="6" transform="rotate(1 791 324)" fill="#FFFFFF"/>
+
+          <path d="M172 84 L190 84" marker-end="url(#s3dAr)"/>
+          <path d="M172 154 L190 154" marker-end="url(#s3dAr)"/>
+          <path d="M346 100 L364 140" marker-end="url(#s3dAr)"/>
+          <path d="M346 158 L364 158" marker-end="url(#s3dAr)"/>
+          <path d="M346 72 C440 60 500 90 538 108" marker-end="url(#s3dAr)"/>
+          <path d="M520 150 L538 132" marker-end="url(#s3dAr)"/>
+          <path d="M694 126 C706 150 700 178 712 188" marker-end="url(#s3dAr)"/>
+          <path d="M694 108 L712 88" stroke="#7A1C5E" stroke-width="3.5" marker-end="url(#s3dAr)"/>
+          <path d="M836 168 L836 114" stroke="#7A1C5E" stroke-width="3.5" marker-end="url(#s3dAr)"/>
+          <path d="M760 222 C700 270 470 260 450 296" marker-end="url(#s3dAr)"/>
+          <path d="M780 222 C700 250 640 270 625 296" marker-end="url(#s3dAr)"/>
+          <path d="M800 222 L798 296" marker-end="url(#s3dAr)"/>
+          <path d="M570 146 C566 250 120 240 98 296" marker-end="url(#s3dAr)"/>
+          <path d="M600 146 C596 260 290 250 272 296" marker-end="url(#s3dAr)"/>
+
+          <path d="M30 378 L80 378"/>
+          <path d="M260 378 L310 378" stroke="#7A1C5E" stroke-width="3.5"/>
+        </g>
+
+        <text class="s3dS" x="32" y="80">raw</text>
+        <text class="s3dL" x="32" y="98">ecom_orders</text>
+        <text class="s3dS" x="32" y="150">raw</text>
+        <text class="s3dL" x="32" y="168">ecom_order_lines</text>
+        <text class="s3dB" x="20" y="198">SELECT *: table only</text>
+        <text class="s3dS" x="206" y="80">stg</text>
+        <text class="s3dL" x="206" y="98">ecom_orders</text>
+        <text class="s3dS" x="206" y="150">stg</text>
+        <text class="s3dL" x="206" y="168">ecom_order_lines</text>
+        <text class="s3dS" x="380" y="150">int</text>
+        <text class="s3dL" x="380" y="168">returns</text>
+        <text class="s3dS" x="554" y="115">mart</text>
+        <text class="s3dL" x="554" y="133">fct_ecom_orders</text>
+        <text class="s3dS" x="728" y="80">export · emitted</text>
+        <text class="s3dL" x="728" y="98">ecom_trading_feed</text>
+        <text class="s3dS" x="728" y="190">metric</text>
+        <text class="s3dL" x="728" y="208">weekly_sales_ecom</text>
+
+        <text class="s3dS" x="32" y="320">dash</text>
+        <text class="s3dL" x="32" y="338">delivery_fees</text>
+        <text class="s3dS" x="206" y="320">dash</text>
+        <text class="s3dL" x="206" y="338">ecom_returns</text>
+        <text class="s3dS" x="380" y="320">dash</text>
+        <text class="s3dL" x="380" y="338">ecom_daily</text>
+        <text class="s3dS" x="554" y="320">dash</text>
+        <text class="s3dL" x="554" y="338">trading_weekly</text>
+        <text class="s3dS" x="728" y="320">dash</text>
+        <text class="s3dL" x="728" y="338">channel_mix</text>
+
+        <text class="s3dL" x="92" y="382">parsed, 12 edges</text>
+        <text class="s3dL" x="322" y="382">emitted, 2 edges</text>
+        <text class="s3dS" x="470" y="382">no manual or dark edge is drawn: step 6 asks why</text>
+        <text class="s3dN" x="20" y="408">Constructed Ferngrove example. Highlighted: the dashboard step 1 traces back to the raw orders table.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - fourteen recorded edges and not one of them manual or dark, which is the first thing to distrust about this drawing</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Draw the table-level path by hand.</strong> Start at the dashboard people look at and walk back, one "reads from" at a time, until you hit a raw table. Then add the side branch that feeds refunds in, because a path is every input, not just the straight line.</p>
+        <div class="prompt-box good"><span class="label">★ Step 1 · table grain, raw to dashboard</span>Main path (newest last):
+raw.ecom_orders -&gt; stg.ecom_orders -&gt; mart.fct_ecom_orders
+  -&gt; metric.weekly_sales_ecom -&gt; dash.ecom_daily
+
+Side branch into the same fact table:
+raw.ecom_order_lines -&gt; stg.ecom_order_lines -&gt; int.returns
+stg.ecom_orders -&gt; int.returns
+int.returns -&gt; mart.fct_ecom_orders
+
+Also reading the same fact table and metric (not on the main path):
+metric.weekly_sales_ecom -&gt; dash.trading_weekly, dash.channel_mix
+mart.fct_ecom_orders -&gt; dash.ecom_returns, dash.delivery_fees
+mart.fct_ecom_orders, metric.weekly_sales_ecom -&gt; export.ecom_trading_feed</div>
+      </div>
+      <div class="step">
+        <p><strong>Add column level for order_total and refunds.</strong> Follow the two numbers that make up ecom weekly sales, column by column, and write the transformation type next to each hop. Mark the join keys separately.</p>
+        <div class="prompt-box good"><span class="label">★ Step 2 · column grain for two numbers</span>order_total
+  raw.ecom_orders.order_total      -&gt; stg.ecom_orders.order_total       DIRECT/IDENTITY
+  stg.ecom_orders.order_total      -&gt; mart.fct_ecom_orders.order_total  DIRECT/IDENTITY
+  mart.fct_ecom_orders.order_total -&gt; metric.weekly_sales_ecom.value    DIRECT/AGGREGATION
+  mart.fct_ecom_orders.order_date  -&gt; metric.weekly_sales_ecom.value    INDIRECT/GROUP_BY
+  (also raw.ecom_orders.placed_ts -&gt; stg.ecom_orders.order_date)
+
+refunds
+  raw.ecom_order_lines.refund_amount -&gt; stg.ecom_order_lines.refunds   true, but NOT captured:
+                                                                       the model is SELECT * plus aliases
+  stg.ecom_order_lines.refunds     -&gt; int.returns.refunds               DIRECT/AGGREGATION
+  int.returns.refunds              -&gt; mart.fct_ecom_orders.refunds      DIRECT/IDENTITY
+
+join keys
+  stg.ecom_orders.order_id, stg.ecom_order_lines.order_id -&gt; int.returns   INDIRECT/JOIN
+  int.returns.order_id -&gt; mart.fct_ecom_orders.refunds                     INDIRECT/JOIN</div>
+      </div>
+      <div class="step">
+        <p><strong>Tag each edge parsed, emitted, manual or dark.</strong> One line per edge, with what records it. If you cannot name the recorder, the edge is manual at best and dark at worst.</p>
+        <div class="prompt-box good"><span class="label">★ Step 3 · edge tags</span>edge                                              method   recorded by           column detail
+raw.ecom_orders -&gt; stg.ecom_orders                 parsed   dbt manifest          yes
+raw.ecom_order_lines -&gt; stg.ecom_order_lines       parsed   dbt manifest          no (SELECT *)
+stg.ecom_orders -&gt; int.returns                     parsed   dbt manifest          yes
+stg.ecom_order_lines -&gt; int.returns                parsed   dbt manifest          yes
+stg.ecom_orders -&gt; mart.fct_ecom_orders            parsed   dbt manifest          yes
+int.returns -&gt; mart.fct_ecom_orders                parsed   dbt manifest          yes
+mart.fct_ecom_orders -&gt; metric.weekly_sales_ecom   parsed   metric definition     yes
+metric.weekly_sales_ecom -&gt; dash.* (3 edges)       parsed   BI query log          yes
+mart.fct_ecom_orders -&gt; dash.* (3 edges)           parsed   BI query log          yes
+int.returns -&gt; dash.ecom_returns                   parsed   BI query log          yes
+fct_ecom_orders, weekly_sales_ecom -&gt; export       emitted  Airflow, OpenLineage  per the job
+manual: none recorded    dark: none known (which is not the same as none)</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the START event for the job that builds fct_ecom_orders.</strong> Everything here is constructed: namespace, job name, host, producer URL and runId. The dataset names follow the Postgres convention, so the graph's <code>stg.</code>, <code>int.</code> and <code>mart.</code> shorthand become the <code>staging</code>, <code>intermediate</code> and <code>marts</code> schemas of the <code>ferngrove</code> database.</p>
+        <div class="prompt-box good"><span class="label">★ Step 4 · RunEvent, START</span>{
+  "eventType": "START",
+  "eventTime": "2026-11-16T05:00:02.000Z",
+  "run": { "runId": "0193a6c2-7f41-7b2e-9c3d-5e8f1a2b4c6d" },
+  "job": { "namespace": "ferngrove-dbt", "name": "ferngrove.fct_ecom_orders" },
+  "inputs": [
+    { "namespace": "postgres://warehouse.ferngrove.example:5432", "name": "ferngrove.staging.ecom_orders" },
+    { "namespace": "postgres://warehouse.ferngrove.example:5432", "name": "ferngrove.intermediate.returns" }
+  ],
+  "outputs": [
+    { "namespace": "postgres://warehouse.ferngrove.example:5432", "name": "ferngrove.marts.fct_ecom_orders" }
+  ],
+  "producer": "https://git.ferngrove.example/data/ferngrove-dbt",
+  "schemaURL": "https://openlineage.io/spec/2-0-2/OpenLineage.json#/$defs/RunEvent"
+}</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the matching COMPLETE event, with the column lineage facet.</strong> Same <code>runId</code>, same job, a later <code>eventTime</code>. The output now carries <code>columnLineage</code>: two DIRECT/IDENTITY mappings and the join key as INDIRECT/JOIN. The facet shows only the fields taught on this page; check the facet's spec page before sending real events.</p>
+        <div class="prompt-box good"><span class="label">★ Step 5 · RunEvent, COMPLETE</span>{
+  "eventType": "COMPLETE",
+  "eventTime": "2026-11-16T05:03:41.000Z",
+  "run": { "runId": "0193a6c2-7f41-7b2e-9c3d-5e8f1a2b4c6d" },
+  "job": { "namespace": "ferngrove-dbt", "name": "ferngrove.fct_ecom_orders" },
+  "inputs": [
+    { "namespace": "postgres://warehouse.ferngrove.example:5432", "name": "ferngrove.staging.ecom_orders" },
+    { "namespace": "postgres://warehouse.ferngrove.example:5432", "name": "ferngrove.intermediate.returns" }
+  ],
+  "outputs": [
+    {
+      "namespace": "postgres://warehouse.ferngrove.example:5432",
+      "name": "ferngrove.marts.fct_ecom_orders",
+      "facets": {
+        "columnLineage": {
+          "_producer": "https://git.ferngrove.example/data/ferngrove-dbt",
+          "_schemaURL": "https://openlineage.io/spec/facets/1-2-0/ColumnLineageDatasetFacet.json",
+          "fields": {
+            "order_total": {
+              "inputFields": [
+                { "namespace": "postgres://warehouse.ferngrove.example:5432", "name": "ferngrove.staging.ecom_orders", "field": "order_total",
+                  "transformations": [ { "type": "DIRECT", "subtype": "IDENTITY", "masking": false } ] }
+              ]
+            },
+            "refunds": {
+              "inputFields": [
+                { "namespace": "postgres://warehouse.ferngrove.example:5432", "name": "ferngrove.intermediate.returns", "field": "refunds",
+                  "transformations": [ { "type": "DIRECT", "subtype": "IDENTITY", "masking": false } ] },
+                { "namespace": "postgres://warehouse.ferngrove.example:5432", "name": "ferngrove.intermediate.returns", "field": "order_id",
+                  "transformations": [ { "type": "INDIRECT", "subtype": "JOIN", "masking": false } ] }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "producer": "https://git.ferngrove.example/data/ferngrove-dbt",
+  "schemaURL": "https://openlineage.io/spec/2-0-2/OpenLineage.json#/$defs/RunEvent"
+}</div>
+      </div>
+      <div class="step">
+        <p><strong>Finish the lineage graph with what it still cannot see.</strong> The drawing from step 1, the column notes from step 2, the tags from step 3 and the two events are Ferngrove's lineage graph v1. A graph without its blind spots written down is a graph people over-trust, so the last section is not optional.</p>
+        <div class="prompt-box good"><span class="label">★ Step 6 · lineage graph v1: what it cannot see</span>1. refund_amount -&gt; refunds at the staging hop. The edge is parsed at table
+   grain only (SELECT *). A rename of refund_amount looks like "something in
+   stg.ecom_order_lines changed", not "refunds on the ecom returns dashboard
+   and the trading feed just broke".
+2. Dashboard tiles. The BI query log parses these five tiles to column level
+   today; a tile rebuilt as custom SQL with SELECT * would drop to table level
+   without anyone noticing. Re-check after every dashboard rebuild.
+3. Who reads export.ecom_trading_feed. The emitted edge ends at the feed; the
+   partner system on the other side is outside every tool we run.
+4. Manual and dark edges. None are recorded on this path. Ask the ecom and
+   finance analysts what they pull by hand from these dashboards before
+   believing that.
+5. Join logic in dbt's own column lineage. It reflects select lists only, so
+   the INDIRECT/JOIN edge on order_id exists only because we wrote it.
+Owner for keeping this list true: Ecom engineering. Review date: next change.</div>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <p><strong>Check your JSON before you trust it.</strong> Paste each event into any JSON validator: a missing comma is the commonest reason an emitter "sends nothing". Then compare the two events side by side; only <code>eventType</code>, <code>eventTime</code> and the output facets should differ. Your timestamps and ids will differ from these constructed ones, and that is the point: the <code>runId</code> must match between your two events, not between yours and mine.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 4</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Pick one dashboard in your own world</strong> and draw its table-level path back to raw data, the way step 1 did. Count the hops and the side branches.</li>
+      <li><strong>Tag every edge</strong> parsed, emitted, manual or dark, with the recorder named. Note any model that uses <code>SELECT *</code>, any Python model and any hand-run export: those are the edges your catalog is most likely to get wrong.</li>
+      <li><strong>Choose the one number on that dashboard people argue about</strong> and write its column lineage hop by hop, with DIRECT or INDIRECT and a subtype on each. Mark every join key.</li>
+      <li><strong>Write one OpenLineage START and COMPLETE pair</strong> for the job that builds the busiest table on your path, using your platform's naming convention. Then write three lines on what your graph still cannot see, and bring them to session 4.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and session 3 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · Ferngrove's supplier deliveries are reshaped by a Spark job before they reach a mart. Which capture method sees that hop?</p>
+      <button class="qopt" type="button">A · Parsed lineage from the warehouse query log</button>
+      <button class="qopt" type="button">B · Emitted lineage: OpenLineage events from the Spark listener as the job runs</button>
+      <button class="qopt" type="button">C · The dbt manifest, because every table is a dbt model</button>
+      <button class="qopt" type="button">D · None; Spark jobs cannot be captured by any method</button>
+      <p class="qwhy">A SQL parser reads SQL, and a Spark job's logic lives in code it never sees. The <code>OpenLineageSparkListener</code> reports the job's inputs and outputs as it runs, with column lineage on by default. A person could also enter the edge by hand, but that would be manual, not one of the options that sees the job itself.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">2 · In OpenLineage's column lineage facet, what does an INDIRECT transformation mean?</p>
+      <button class="qopt" type="button">A · The column was copied through an intermediate table on the way</button>
+      <button class="qopt" type="button">B · The lineage was entered by a person rather than parsed</button>
+      <button class="qopt" type="button">C · The input column shapes the output, as a join key, filter, group by, sort, window or condition, without its value landing in the output field</button>
+      <button class="qopt" type="button">D · The output value is a sum or average of the input</button>
+      <p class="qwhy">DIRECT means the input's value becomes the output's value: identity, transformation or aggregation, so D is DIRECT/AGGREGATION. INDIRECT covers inputs that decide which rows or how: JOIN, GROUP_BY, FILTER, SORT, WINDOW, CONDITIONAL. The join key on <code>order_id</code> is the classic case.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · Why does a manual lineage edge go stale when a parsed or emitted edge would not?</p>
+      <button class="qopt" type="button">A · Catalogs delete manual edges after 30 days</button>
+      <button class="qopt" type="button">B · Manual edges are stored at table level only</button>
+      <button class="qopt" type="button">C · OpenLineage overwrites manual edges on every run</button>
+      <button class="qopt" type="button">D · Nobody is told when the export or workbook behind it changes, so the edge stays as it was written</button>
+      <p class="qwhy">Parsed edges are re-read from the SQL and emitted edges are re-sent on every run, so both refresh themselves. A manual edge is true on the day a person typed it, and nothing in the system notices when the spreadsheet or export behind it changes. That is why nobody was warned when session 1's board pack broke.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">OpenLineage, Object model and Run cycle, openlineage.io/docs/spec</span><span class="note">Run, job, dataset, facets; RunEvent fields; eventType values and the one-START-one-terminal rule; spec 2-0-2, docs 1.55.0, read 2026-11-16</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">OpenLineage, Column lineage dataset facet 1-2-0</span><span class="note">DIRECT and INDIRECT with their subtypes, and the masking flag</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">OpenLineage, Naming conventions</span><span class="note">Postgres, BigQuery and Airflow namespace and name patterns</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">OpenLineage, Integrations (Airflow, Spark, dbt, Flink)</span><span class="note">The Airflow provider, the Spark listener with column lineage on by default, dbt-ol as a drop-in for dbt</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Marquez project, marquezproject.ai and github.com/MarquezProject/marquez</span><span class="note">The reference implementation of OpenLineage; PostgreSQL 14; Apache-2.0</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">dbt docs: ref, sources, column-level lineage, docs.getdbt.com</span><span class="note">ref and source build the graph; depends_on for hidden refs; column lineage reflects select lists, not joins and filters; Enterprise or Enterprise+ in Catalog as read 2026-11-16</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">DataHub docs: SQL parsing</span><span class="note">sqlglot-based; static table references only; SELECT *, UNNEST, multi-statement and MERGE INTO limits; the 97-99% accuracy figure is a vendor claim with no method</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The Ferngrove graph and every Ferngrove number</span><span class="note">Constructed for these pages; the parsed, emitted, manual and dark split of 149 edges is a simulated assignment; all events and identifiers are invented</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 3 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Two grains</b><span>Table: B reads A, safe and noisy. Column: B.x from A.y, the only grain that shows join keys.</span></div>
+      <div class="cheat-item"><b>DIRECT vs INDIRECT</b><span>DIRECT: the value moves (identity, transformation, aggregation). INDIRECT: it decides which rows (join, filter, group by and more).</span></div>
+      <div class="cheat-item"><b>Four edge classes</b><span>Parsed (a SQL parser), emitted (the job itself), manual (a person), dark (nobody). Tag every edge.</span></div>
+      <div class="cheat-item"><b>Parser blind spots</b><span>Dynamic SQL, SELECT * without a schema, UNNEST, MERGE INTO, multi-statement SQL, Python models, hardcoded names.</span></div>
+      <div class="cheat-item"><b>One run, two events</b><span>One START and one of COMPLETE, ABORT, FAIL, sharing a runId. Column lineage rides on the output as a facet.</span></div>
+      <div class="cheat-item"><b>Names are identity</b><span>postgres://{host}:{port} + {database}.{schema}.{table}. Spell a dataset two ways and you get two datasets.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>You have a lineage graph and a list of what it cannot see. Session 4 puts the whole Ferngrove graph on the bench and walks it: the POS rename that broke the board pack, run rung by rung from no lineage to parsed, emitted, column level and certified paths, so you can see how much of the true blast radius each kind of edge reveals, and how much noise table grain adds.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 3 of 6 · learn-metadata-catalog-lineage-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="02-owners-stewards-and-a-glossary.html">← Prev: Owners, stewards and a glossary people use</a> &nbsp;·&nbsp; <a href="04-the-blast-radius-bench.html">Next: The bench: blast radius before the change →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

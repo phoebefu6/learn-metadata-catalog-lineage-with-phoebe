@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 2 of 6. Owner, steward and custodian, glossary terms bound to columns with a reviewer, certification and tiers, and the unsettled argument between central and federated ownership. Constructed Ferngrove grocery case.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Owners, stewards and a glossary people use - learn metadata, catalog and lineage with phoebe">
+<meta property="og:description" content="Session 2 of 6. Three roles around one change, a term lifecycle with who signs each step, and five glossary terms bound to real columns.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-metadata-catalog-lineage-with-phoebe/courses/02-owners-stewards-and-a-glossary.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-metadata-catalog-lineage-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Owners, stewards and a glossary people use - learn metadata, catalog and lineage with phoebe">
+<meta name="twitter:description" content="Session 2 of 6. Who decides, who keeps the meaning true, who runs the system, and a glossary bound to columns.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-metadata-catalog-lineage-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 2 · Owners, stewards and a glossary people use - learn metadata, catalog and lineage with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=2">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-metadata-catalog-lineage-with-phoebe</a> / Session 2 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Metadata, Catalog &amp; Lineage with Phoebe · Session 2 of 6</div>
+    <h1>Owners, stewards and a glossary <span class="accent">people use</span></h1>
+    <p class="sub">An owner's name on a table is a start, not an answer. Someone has to decide what the number is for, someone has to keep its definition true from week to week, and someone has to run the job that builds it. Tonight we split those three jobs apart, bind glossary terms to the columns that carry them, put a reviewer between a draft and a published definition, and look honestly at the argument nobody has settled: one central team, or every domain for itself.</p>
+    <div class="chip-row">
+      <span class="chip level">🟢 Foundations</span>
+      <span class="chip audience">Data leads and governance owners</span>
+      <span class="chip audience">Data and analytics engineers</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Owners, terms and certification</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: five glossary terms</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we pick up</h2>
+    </div>
+    <p class="lede">Session 1 ended with Ferngrove's ownership map and three empty rows in the middle of the pipe: the staging table, the intermediate sales lines and the daily fact table, all owned by nobody. Filling those rows with a team name is the easy half. Tonight is the harder half: what each name is accountable for, and what it means when a definition is "approved".</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = do it yourself</span>
+    </div>
+
+    <div class="callout example">
+      <span class="ex-pill">Constructed Ferngrove example</span>
+      <p><strong>Ferngrove Market</strong> is the regional grocery chain invented for these pages: POS in every store, a loyalty app, a supplier feed, e-commerce orders, about 400 warehouse tables and about 60 dashboards. Its three weekly sales numbers (finance, ops, ecom) are all legitimate and all called "weekly sales". As found, only 4 of its 108 graphed assets are certified. Every Ferngrove owner, term, reviewer and status on this page is constructed, and your numbers will differ.</p>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> Ferngrove's glossary: five terms, each with a definition, an owner team, a steward, the columns it is bound to, a reviewer and a status. Plus a one-paragraph certification rule for the board-pack path that you can paste into a governance page tomorrow.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers owner, steward and custodian</span>
+      <h2>Owner, steward, custodian</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">"Who owns this?" usually hides three questions. Who decides what this asset is for? Who keeps its definition and quality true, day to day? Who runs the system it lives in? One team can answer all three, but when they are blurred, a definition change gets shipped by the people who run the job and never seen by the people who answer for the number.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A proposed change to fct_sales_weekly, dropping delivery fees from net_sales, moves through three role lanes. Owner lane, Finance analytics: step 1 the change request lands, step 3 the owner decides yes from Q3, highlighted. Steward lane, the finance data steward: step 2 checks the term, the bound columns and who reads net_sales; step 5 updates the definition, its date, and re-certifies the path. Custodian lane, Data platform: step 4 edits the dbt model, tests, deploys and runs it. DataHub names the three as Business Owner, Data Steward and Technical Owner.">
+        <defs>
+          <filter id="s2aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="52" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s2aHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#540A40" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s2aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#24121E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s2aH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #24121E; }
+          .s2aL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #24121E; }
+          .s2aS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #5E4A58; }
+          .s2aB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #6A4A00; }
+          .s2aN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #5E4A58; }
+        </style>
+
+        <text class="s2aH" x="30" y="26">ONE CHANGE TO fct_sales_weekly, THREE ROLES</text>
+        <text class="s2aS" x="420" y="26">Constructed Ferngrove example</text>
+
+        <g filter="url(#s2aSk)" fill="none" stroke="#24121E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="20" y="44" width="840" height="74" rx="8" transform="rotate(-0.2 440 81)" fill="#FFFFFF" stroke="#D6C8D1"/>
+          <rect x="20" y="126" width="840" height="74" rx="8" transform="rotate(0.2 440 163)" fill="#FFFFFF" stroke="#D6C8D1"/>
+          <rect x="20" y="208" width="840" height="74" rx="8" transform="rotate(-0.2 440 245)" fill="#FFFFFF" stroke="#D6C8D1"/>
+          <rect x="200" y="54" width="150" height="54" rx="6" transform="rotate(-1 275 81)" fill="#F8EEF4"/>
+          <rect x="540" y="54" width="150" height="54" rx="6" transform="rotate(1 615 81)" fill="#F2D58A"/>
+          <rect x="370" y="136" width="150" height="54" rx="6" transform="rotate(0.8 445 163)" fill="#F8EEF4"/>
+          <rect x="710" y="136" width="150" height="54" rx="6" transform="rotate(-0.8 785 163)" fill="#F8EEF4"/>
+          <rect x="540" y="218" width="150" height="54" rx="6" transform="rotate(-0.6 615 245)" fill="#F8EEF4"/>
+          <path d="M352 92 C364 100 362 140 366 150" marker-end="url(#s2aAr)"/>
+          <path d="M522 150 C532 140 530 100 536 90" marker-end="url(#s2aAr)"/>
+          <path d="M615 110 L615 214" marker-end="url(#s2aAr)"/>
+          <path d="M692 245 C740 245 760 230 770 194" marker-end="url(#s2aAr)"/>
+          <circle cx="712" cy="72" r="11"/>
+          <path d="M706 72 L711 77 L719 66"/>
+        </g>
+
+        <text class="s2aH" x="34" y="66">OWNER</text>
+        <text class="s2aS" x="34" y="82">decides what it is for</text>
+        <text class="s2aL" x="34" y="98">Finance analytics</text>
+        <text class="s2aS" x="34" y="112">DataHub: Business Owner</text>
+
+        <text class="s2aH" x="34" y="148">STEWARD</text>
+        <text class="s2aS" x="34" y="164">keeps the meaning true</text>
+        <text class="s2aL" x="34" y="180">Finance data steward</text>
+        <text class="s2aS" x="34" y="194">DataHub: Data Steward</text>
+
+        <text class="s2aH" x="34" y="230">CUSTODIAN</text>
+        <text class="s2aS" x="34" y="246">runs the system</text>
+        <text class="s2aL" x="34" y="262">Data platform</text>
+        <text class="s2aS" x="34" y="276">DataHub: Technical Owner</text>
+
+        <text class="s2aL" x="212" y="74">1 · Change request</text>
+        <text class="s2aS" x="212" y="90">drop delivery fees</text>
+        <text class="s2aS" x="212" y="103">from net_sales</text>
+
+        <text class="s2aL" x="382" y="156">2 · Check meaning</text>
+        <text class="s2aS" x="382" y="172">term, bound columns</text>
+        <text class="s2aS" x="382" y="185">who reads net_sales?</text>
+
+        <text class="s2aL" x="552" y="74">3 · Decide</text>
+        <text class="s2aB" x="552" y="90">yes, from Q3</text>
+        <text class="s2aS" x="552" y="103">the owner signs it</text>
+
+        <text class="s2aL" x="552" y="238">4 · Ship it</text>
+        <text class="s2aS" x="552" y="254">edit the dbt model</text>
+        <text class="s2aS" x="552" y="267">test, deploy, run</text>
+
+        <text class="s2aL" x="722" y="156">5 · Update term</text>
+        <text class="s2aS" x="722" y="172">definition, new date</text>
+        <text class="s2aS" x="722" y="185">re-certify the path</text>
+
+        <text class="s2aN" x="30" y="304">Constructed Ferngrove example. The owner decides, the steward keeps the meaning, the custodian runs it.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the custodian can ship the change in an hour; only the owner can say it should ship, and only the steward makes the next reader see it</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Three jobs, three names in the catalog<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Owner</strong>: the accountable team that decides what the asset is for, who may use it, and whether a change to its meaning goes ahead. At Ferngrove, Finance analytics owns fct_sales_weekly because finance defines what "net sales" means for the board.</p>
+        <p><strong>Steward</strong>: keeps the definition and the quality true from day to day. The steward writes the glossary entry, notices when a column drifts from its term, answers "can I use this for X?" and re-certifies after a change. Often a named analyst inside the owning team.</p>
+        <p><strong>Custodian, or technical owner</strong>: runs the system the asset lives in. Ferngrove's Data platform team builds the dbt models, keeps the warehouse up and deploys changes. They execute; they do not decide what the number means.</p>
+        <p>The tools name the same split. DataHub ships built-in ownership types <strong>Technical Owner</strong>, <strong>Business Owner</strong>, <strong>Data Steward</strong> and <strong>None</strong>, and lets you define custom types. OpenMetadata lets "either a team or multiple user" own an asset, and recommends team ownership "because individual users will only have part of the context".</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Where these roles stop and the legal roles begin<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Owner, steward and custodian are working roles for a catalog: who answers for a number, who keeps it true, who runs it. They are not the legal roles that data protection law defines, such as the controller, the processor and the data protection officer. Those carry duties a glossary entry cannot discharge.</p>
+        <p>The legal roles, and how a DPO fits next to data owners, are taught in <a href="https://phoebefu6.github.io/learn-governance-101-with-phoebe/courses/a5-dpo-roles.html">Governance 101, session 5 ↗</a>. Read it if your catalog will also hold personal data; the catalog roles here sit alongside those, they do not replace them.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>When one team holds all three roles<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Small teams often own, steward and run the same table, and that is fine. The split still matters on the page: record the three names even when they are the same team, so that when the team grows or splits, the catalog already says which job moved where.</p>
+        <p>The failure to watch for is the opposite: the custodian is the only name recorded, because it is the one a connector can harvest from the job config. Session 1 found exactly that pattern at Ferngrove: owners pooled at the ends of the pipe, and the three tables in the middle had no owner recorded at all.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Team ownership as the documented default.</strong> OpenMetadata's documentation on data ownership allows a team or several users to own an asset and recommends the team, "because individual users will only have part of the context". DataHub takes a different route to the same end: it lets one asset carry several owners, each with a type, so the business owner and the technical owner are both on the page with their job named.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers glossary terms, approval, certification and tiers</span>
+      <h2>Terms bound to columns, and who approves them</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A glossary is not a list of definitions on a wiki. Each term is a controlled vocabulary entry bound to the columns that carry it, so that a person looking at a column sees the agreed meaning, and a person looking at a term sees every place it lives. A term only earns that trust if someone other than its author approved it.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A glossary term's lifecycle with DataHub's stages: Draft, In Review, Published, highlighted, then Deprecated and Archived, plus Rejected below In Review. The author submits Draft to In Review; a reviewer approves to Published or rejects to Rejected; the author revises a rejected term back to Draft; the owner retires a published term to Deprecated; the steward archives it. A dashed shortcut shows OpenMetadata approving a term by default when no reviewers are set. Below, the published term Weekly sales (finance) is bound to metric.weekly_sales_finance.value and to mart.fct_sales_weekly.net_sales; gross_sales in the same table carries the ops term.">
+        <defs>
+          <filter id="s2bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="64" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s2bHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#540A40" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s2bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#24121E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s2bH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #24121E; }
+          .s2bL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #24121E; }
+          .s2bS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #5E4A58; }
+          .s2bA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #540A40; }
+          .s2bN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #5E4A58; }
+        </style>
+
+        <text class="s2bH" x="20" y="26">ONE TERM'S LIFE, AND WHO MOVES IT AT EACH STEP</text>
+        <text class="s2bA" x="265" y="50" text-anchor="middle">OpenMetadata, no reviewers set: approved by default</text>
+
+        <g filter="url(#s2bSk)" fill="none" stroke="#24121E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="20" y="110" width="110" height="40" rx="10" transform="rotate(-0.8 75 130)" fill="#FFFFFF"/>
+          <rect x="210" y="110" width="110" height="40" rx="10" transform="rotate(0.6 265 130)" fill="#F8EEF4"/>
+          <rect x="400" y="110" width="110" height="40" rx="10" transform="rotate(-0.5 455 130)" fill="#F2D58A"/>
+          <rect x="590" y="110" width="110" height="40" rx="10" transform="rotate(0.7 645 130)" fill="#FFFFFF"/>
+          <rect x="760" y="110" width="100" height="40" rx="10" transform="rotate(-0.6 810 130)" fill="#FFFFFF"/>
+          <rect x="210" y="214" width="110" height="36" rx="10" transform="rotate(0.8 265 232)" fill="#FFFFFF"/>
+          <path d="M132 130 L206 130" marker-end="url(#s2bAr)"/>
+          <path d="M322 130 L396 130" marker-end="url(#s2bAr)"/>
+          <path d="M512 130 L586 130" marker-end="url(#s2bAr)"/>
+          <path d="M702 130 L756 130" marker-end="url(#s2bAr)"/>
+          <path d="M265 152 L265 210" marker-end="url(#s2bAr)"/>
+          <path d="M208 232 C150 232 80 200 75 156" marker-end="url(#s2bAr)"/>
+          <path d="M75 108 C120 56 410 56 452 104" stroke-dasharray="6 5" marker-end="url(#s2bAr)"/>
+          <circle cx="522" cy="96" r="10"/>
+          <path d="M517 96 L521 100 L528 91"/>
+          <rect x="20" y="300" width="220" height="56" rx="8" transform="rotate(-0.6 130 328)" fill="#F8EEF4"/>
+          <rect x="320" y="300" width="250" height="60" rx="6" transform="rotate(0.4 445 330)" fill="#FFFFFF"/>
+          <rect x="330" y="328" width="230" height="24" rx="4" fill="#F8EEF4" stroke="#D6C8D1"/>
+          <rect x="610" y="300" width="250" height="88" rx="6" transform="rotate(-0.4 735 344)" fill="#FFFFFF"/>
+          <rect x="620" y="328" width="230" height="24" rx="4" fill="#F8EEF4" stroke="#D6C8D1"/>
+          <rect x="620" y="356" width="230" height="24" rx="4" fill="#FFFFFF" stroke="#D6C8D1"/>
+          <path d="M242 326 C280 326 300 340 326 340" marker-end="url(#s2bAr)"/>
+          <path d="M200 358 C220 404 520 404 560 380 L616 342" marker-end="url(#s2bAr)"/>
+        </g>
+
+        <text class="s2bL" x="75" y="135" text-anchor="middle">Draft</text>
+        <text class="s2bL" x="265" y="135" text-anchor="middle">In Review</text>
+        <text class="s2bL" x="455" y="135" text-anchor="middle">Published</text>
+        <text class="s2bL" x="645" y="135" text-anchor="middle">Deprecated</text>
+        <text class="s2bL" x="810" y="135" text-anchor="middle">Archived</text>
+        <text class="s2bL" x="265" y="237" text-anchor="middle">Rejected</text>
+
+        <text class="s2bA" x="169" y="172" text-anchor="middle">author</text>
+        <text class="s2bS" x="169" y="186" text-anchor="middle">submits</text>
+        <text class="s2bA" x="359" y="172" text-anchor="middle">reviewer</text>
+        <text class="s2bS" x="359" y="186" text-anchor="middle">approves</text>
+        <text class="s2bA" x="549" y="172" text-anchor="middle">owner</text>
+        <text class="s2bS" x="549" y="186" text-anchor="middle">retires it</text>
+        <text class="s2bA" x="729" y="172" text-anchor="middle">steward</text>
+        <text class="s2bS" x="729" y="186" text-anchor="middle">archives</text>
+        <text class="s2bA" x="255" y="190" text-anchor="end">reviewer</text>
+        <text class="s2bS" x="255" y="204" text-anchor="end">rejects</text>
+        <text class="s2bS" x="40" y="252">author revises</text>
+
+        <text class="s2bH" x="20" y="284">THE PUBLISHED TERM, BOUND TO COLUMNS IN TWO TABLES</text>
+        <text class="s2bL" x="34" y="322">Weekly sales (finance)</text>
+        <text class="s2bS" x="34" y="340">owner: Finance analytics</text>
+        <text class="s2bL" x="334" y="320">metric.weekly_sales_finance</text>
+        <text class="s2bS" x="342" y="344">value · bound</text>
+        <text class="s2bL" x="624" y="320">mart.fct_sales_weekly</text>
+        <text class="s2bS" x="632" y="344">net_sales · bound</text>
+        <text class="s2bS" x="632" y="372">gross_sales · the ops term</text>
+
+        <text class="s2bN" x="20" y="414">DataHub's six stages. Who moves each step is a constructed Ferngrove choice, not a tool default.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - "published" is a signature, not a field; and a glossary with no reviewer skips the signature entirely</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>A term is a controlled entry bound to columns<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>OpenMetadata's documentation puts it plainly: "A Glossary is a Controlled Vocabulary". A controlled vocabulary means one agreed name per concept, a written definition, and links. The links are the point. Binding the term <em>Weekly sales (finance)</em> to <code>metric.weekly_sales_finance.value</code> and to <code>mart.fct_sales_weekly.net_sales</code> means anyone who lands on either column sees the definition, the owner and the status, without knowing the term existed.</p>
+        <p>Bind at the column, not only at the table. fct_sales_weekly carries two definitions side by side: <code>net_sales</code> is the finance term and <code>gross_sales</code> is the ops term. A table-level tag would say "weekly sales" and resolve nothing.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Who approves: reviewers in OpenMetadata, stages in DataHub<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>OpenMetadata.</strong> A glossary can have reviewers. When it does, a new term starts an approval workflow and shows as <strong>Draft</strong> until a reviewer approves it. When it has no reviewers, new terms are approved by default. That default is convenient on day one and quietly dangerous later: a glossary nobody reviews publishes whatever anyone types.</p>
+        <p><strong>DataHub.</strong> Glossary terms sit in term groups and move through lifecycle stages: <strong>Draft</strong>, <strong>In Review</strong>, <strong>Rejected</strong>, <strong>Published</strong>, <strong>Deprecated</strong>, <strong>Archived</strong>. Deprecated is worth using on purpose: when Ferngrove retires an old "sales" term, deprecating it keeps the history and points readers at the replacement, where deleting it would leave its bound columns with no definition.</p>
+        <p>The tool enforces which transitions are allowed; who signs each one is your decision. The figure shows one sensible assignment for Ferngrove: the author submits, a reviewer from the owning team approves or rejects, the owner retires, the steward archives.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Tiers and certification: two different signals<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Tiers say how important an asset is.</strong> OpenMetadata ships Tier 1 (most important) to Tier 5 as system classification tags. A tier is a statement about consequences: a Tier 1 table breaking reaches the board, a Tier 5 table breaking reaches one analyst.</p>
+        <p><strong>Certification says the asset meets a written bar.</strong> Gold, Silver and Bronze certification workflows are documented on Collate's documentation, the managed OpenMetadata service. They were not confirmed on the open-source OpenMetadata docs, so check your own deployment before planning around them. DataHub certification was not researched for these pages, and none is claimed here.</p>
+        <p>The two travel together: a sensible rule is "every Tier 1 asset must be certified". At Ferngrove, as found, 4 assets are certified; after the certification drive in session 4 it is 20. On the rename that broke the board pack, 97% of the true blast radius was uncertified as found, and 59% still is at rung R5, because certification is spent on the board-pack path, not on everything.</p>
+        <p>Versions read for this page: OpenMetadata 2.0.8 and DataHub v1.9.0, as read on 2026-11-16, re-check before relying on them.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The approval default nobody chose.</strong> OpenMetadata documents both behaviours side by side: with reviewers, a new glossary term waits as Draft for approval; with none, it is approved by default. Most first glossaries are created before anyone thinks about reviewers, so the default is the one that ships. Setting reviewers on day one costs a minute; finding out later which of 200 "approved" terms anyone actually checked costs a quarter.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers central versus federated ownership</span>
+      <h2>Central or federated ownership: the open argument</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Who should own the definitions: one central data team, or each business domain for its own data? Serious practitioners disagree, and the literature has not settled it. What you can do is name exactly what each side gives up, then ask the questions that decide it for your organisation.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 336" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two organisation shapes side by side. Left, central: Finance, Store Ops and Ecom send requests to one central data team that writes and approves every definition; requests wait in one queue. It gives up speed and local context and keeps one definition per term. Right, federated: Finance, Store Ops and Ecom each own their own definitions, net of VAT, gross plus VAT, orders placed, on a shared platform with federated rules. It gives up one meaning per word, three weekly sales under one name, and keeps scale and context near the data.">
+        <defs>
+          <filter id="s2cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="77" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s2cHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#540A40" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s2cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#24121E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s2cH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #24121E; }
+          .s2cL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #24121E; }
+          .s2cS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #5E4A58; }
+          .s2cB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #6A4A00; }
+          .s2cN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #5E4A58; }
+        </style>
+
+        <text class="s2cH" x="20" y="26">TWO WAYS TO OWN THE DEFINITIONS, AND HOW EACH ONE FAILS</text>
+
+        <g filter="url(#s2cSk)" fill="none" stroke="#24121E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="20" y="44" width="410" height="250" rx="12" transform="rotate(-0.4 225 169)" fill="#FFFFFF" stroke="#540A40"/>
+          <rect x="450" y="44" width="410" height="250" rx="12" transform="rotate(0.4 655 169)" fill="#FFFFFF" stroke="#540A40"/>
+          <rect x="36" y="80" width="110" height="32" rx="6" transform="rotate(-1.5 91 96)" fill="#FFFFFF"/>
+          <rect x="160" y="80" width="110" height="32" rx="6" transform="rotate(1 215 96)" fill="#FFFFFF"/>
+          <rect x="284" y="80" width="110" height="32" rx="6" transform="rotate(-1 339 96)" fill="#FFFFFF"/>
+          <rect x="120" y="160" width="180" height="50" rx="8" transform="rotate(0.6 210 185)" fill="#F8EEF4"/>
+          <rect x="328" y="160" width="70" height="14" rx="3" transform="rotate(-2 363 167)" fill="url(#s2cHc)"/>
+          <rect x="328" y="180" width="70" height="14" rx="3" transform="rotate(1.5 363 187)" fill="url(#s2cHc)"/>
+          <rect x="328" y="200" width="70" height="14" rx="3" transform="rotate(-1 363 207)" fill="url(#s2cHc)"/>
+          <rect x="328" y="220" width="70" height="14" rx="3" transform="rotate(2 363 227)" fill="url(#s2cHc)"/>
+          <path d="M91 114 C91 140 160 140 170 156" marker-end="url(#s2cAr)"/>
+          <path d="M215 114 L212 156" marker-end="url(#s2cAr)"/>
+          <path d="M339 114 C339 140 270 140 262 156" marker-end="url(#s2cAr)"/>
+          <path d="M324 186 L304 186" marker-end="url(#s2cAr)"/>
+          <circle cx="414" cy="168" r="10"/>
+          <path d="M414 168 L414 161 M414 168 L419 170"/>
+          <rect x="466" y="80" width="120" height="80" rx="8" transform="rotate(-1 526 120)" fill="#F8EEF4"/>
+          <rect x="598" y="80" width="120" height="80" rx="8" transform="rotate(0.8 658 120)" fill="#F8EEF4"/>
+          <rect x="730" y="80" width="120" height="80" rx="8" transform="rotate(-0.8 790 120)" fill="#F8EEF4"/>
+          <rect x="474" y="126" width="104" height="24" rx="5" transform="rotate(1 526 138)" fill="#FFFFFF"/>
+          <rect x="606" y="126" width="104" height="24" rx="5" transform="rotate(-1 658 138)" fill="#FFFFFF"/>
+          <rect x="738" y="126" width="104" height="24" rx="5" transform="rotate(1.2 790 138)" fill="#FFFFFF"/>
+          <rect x="466" y="196" width="384" height="34" rx="6" transform="rotate(0.3 658 213)" fill="#FFFFFF"/>
+          <path d="M526 162 L526 192" marker-end="url(#s2cAr)"/>
+          <path d="M658 162 L658 192" marker-end="url(#s2cAr)"/>
+          <path d="M790 162 L790 192" marker-end="url(#s2cAr)"/>
+        </g>
+
+        <text class="s2cH" x="36" y="66">CENTRAL</text>
+        <text class="s2cS" x="110" y="66">one team owns every definition</text>
+        <text class="s2cL" x="48" y="101">Finance</text>
+        <text class="s2cL" x="172" y="101">Store Ops</text>
+        <text class="s2cL" x="296" y="101">Ecom</text>
+        <text class="s2cL" x="134" y="181">Central data team</text>
+        <text class="s2cS" x="134" y="198">writes and approves all</text>
+        <text class="s2cS" x="328" y="252">requests wait</text>
+        <text class="s2cS" x="328" y="268">in one queue</text>
+        <text class="s2cB" x="36" y="252">gives up: speed and local context</text>
+        <text class="s2cS" x="36" y="268">keeps: one definition per term</text>
+
+        <text class="s2cH" x="466" y="66">FEDERATED</text>
+        <text class="s2cS" x="556" y="66">each domain owns its own</text>
+        <text class="s2cL" x="478" y="100">Finance</text>
+        <text class="s2cS" x="478" y="116">own steward</text>
+        <text class="s2cS" x="484" y="142">net of VAT</text>
+        <text class="s2cL" x="610" y="100">Store Ops</text>
+        <text class="s2cS" x="610" y="116">own steward</text>
+        <text class="s2cS" x="616" y="142">gross + VAT</text>
+        <text class="s2cL" x="742" y="100">Ecom</text>
+        <text class="s2cS" x="742" y="116">own steward</text>
+        <text class="s2cS" x="748" y="142">orders placed</text>
+        <text class="s2cL" x="480" y="218">Shared platform + federated rules</text>
+        <text class="s2cB" x="466" y="252">gives up: three weekly sales, one name</text>
+        <text class="s2cS" x="466" y="268">keeps: scale, context near the data</text>
+
+        <text class="s2cN" x="20" y="318">Neither shape is the answer. Which failure you can live with decides it; the questions below help.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - central fails as a queue, federated fails as three numbers with one name; pick the failure you can manage</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The case for federated: data mesh<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Zhamak Dehghani's data mesh essay argues for "domain-oriented decentralized data ownership and architecture": responsibility for data moves "to people who are closest to the data", the domain teams who produce and understand it. Governance does not disappear; it becomes federated computational governance, "led by the federation of domain data product owners and data platform product owners", with shared rules enforced by the platform.</p>
+        <p>For Ferngrove that reads as: Finance analytics owns finance's weekly sales, Store Ops data owns the ops version, Ecom engineering owns the ecom version, and the shared rule is that every published term names its owner and its bound columns.</p>
+        <p class="mono">Z. Dehghani, Data Mesh Principles and Logical Architecture, martinfowler.com, 2020 (read)</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The counterpoint, and what each side gives up<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Subbu Allamaraju's counterpoint does not reject the goal. He argues that each data mesh principle needs major changes in technology, process and roles at once, and says: "I don't believe that there is a straight road ahead". Critiques that recur in practice are reported, not measured: domain teams often lack the capacity to own data products, and governance gets harder, not easier, when it is spread out.</p>
+        <table class="clean">
+          <tr><th></th><th>Central</th><th>Federated</th></tr>
+          <tr><td>Keeps</td><td>Consistent definitions, one place to ask</td><td>Scale, and context held by the people closest to the data</td></tr>
+          <tr><td>Gives up</td><td>Speed: every definition waits in one team's queue</td><td>Consistency: Ferngrove ends up with three weekly sales under one name</td></tr>
+          <tr><td>Fails as</td><td>A bottleneck the domains route around</td><td>Fragmented definitions nobody reconciles</td></tr>
+        </table>
+        <p>Vendors take sides too. Microsoft's Purview documentation recommends federated governance; read that as a vendor's view of how its product is meant to be used, not as evidence that federated wins.</p>
+        <p class="mono">S. Allamaraju, The broken state of data (counterpoint), subbu.org, 2021 (read)</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The questions that decide it for one organisation<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>No essay settles this for you. These questions do, for one organisation at one point in time:</p>
+        <ul>
+          <li><strong>Do domains have people to spare?</strong> A steward needs hours every week. A domain with no analyst cannot own a definition, whatever the org chart says.</li>
+          <li><strong>How many definitions cross domains?</strong> If the board reads one number built from three domains' data, someone has to own the cross-domain term. That someone is central, even in a federated model.</li>
+          <li><strong>How fast do definitions change?</strong> Stable definitions tolerate a central queue. Fast-moving ones (ecom, promotions) suffer in it.</li>
+          <li><strong>Can the platform enforce the shared rules?</strong> Federated governance without enforcement is just decentralisation. If the catalog cannot block an unowned term from being published, the rules are suggestions.</li>
+          <li><strong>Who resolves a conflict?</strong> When finance and ops disagree about a term, name the person or forum that decides, before the first disagreement.</li>
+        </ul>
+        <p>Many organisations end up in between: a small central team owns the cross-domain terms and the rules, domains own the rest. That is a choice, not a resolution of the argument.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>An essay and its answer, a year apart.</strong> Dehghani's data mesh principles appeared on martinfowler.com in December 2020 and shaped how many data teams talk about ownership. Allamaraju's counterpoint followed in November 2021, arguing that the road from a central team to federated ownership is not straight. Both are worth reading in full before you pick a shape, because both are right about the failure they describe.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Five glossary terms for Ferngrove</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Five steps, no install. You write Ferngrove's first five glossary terms on one template, bind each to the columns that carry it, set reviewers and statuses, and finish with a certification rule for the board-pack path. The output is the second artifact of the starter kit: the glossary.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 372" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five glossary term cards, each bound to columns. Weekly sales (finance), highlighted, owner Finance analytics, reviewer CFO office, Draft, bound to weekly_sales_finance and fct_sales_weekly.net_sales. Weekly sales (ops), owner Store Ops data, reviewer Ops lead, Draft, bound to weekly_sales_ops and fct_sales_weekly.gross_sales. Weekly sales (ecom), owner Ecom engineering, reviewer Ecom lead, Draft, bound to weekly_sales_ecom and fct_ecom_orders.order_total. Gross margin %, owner Finance analytics, reviewer CFO office, Draft, bound to gross_margin_pct and fct_margin.margin. Active member, owner Loyalty team, no reviewer set, approved by default, bound to active_members only.">
+        <defs>
+          <filter id="s2dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="89" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s2dHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#540A40" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s2dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#24121E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s2dH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #24121E; }
+          .s2dL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #24121E; }
+          .s2dS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #5E4A58; }
+          .s2dB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #6A4A00; }
+          .s2dN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #5E4A58; }
+        </style>
+
+        <text class="s2dH" x="14" y="26">FIVE TERMS, BOUND TO THE COLUMNS THAT CARRY THEM</text>
+
+        <g filter="url(#s2dSk)" fill="none" stroke="#24121E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M820 12 L846 12 L856 21 L846 30 L820 30 Z"/>
+          <circle cx="828" cy="21" r="2.5"/>
+          <rect x="14" y="44" width="164" height="128" rx="8" transform="rotate(-0.8 96 108)" fill="#F2D58A"/>
+          <rect x="186" y="44" width="164" height="128" rx="8" transform="rotate(0.6 268 108)" fill="#FFFFFF"/>
+          <rect x="358" y="44" width="164" height="128" rx="8" transform="rotate(-0.5 440 108)" fill="#FFFFFF"/>
+          <rect x="530" y="44" width="164" height="128" rx="8" transform="rotate(0.7 612 108)" fill="#FFFFFF"/>
+          <rect x="702" y="44" width="164" height="128" rx="8" transform="rotate(-0.6 784 108)" fill="#FFFFFF"/>
+          <path d="M96 176 L96 204" marker-end="url(#s2dAr)"/>
+          <path d="M268 176 L268 204" marker-end="url(#s2dAr)"/>
+          <path d="M440 176 L440 204" marker-end="url(#s2dAr)"/>
+          <path d="M612 176 L612 204" marker-end="url(#s2dAr)"/>
+          <path d="M784 176 L784 204" marker-end="url(#s2dAr)"/>
+          <rect x="24" y="208" width="144" height="26" rx="5" transform="rotate(0.8 96 221)" fill="#F8EEF4"/>
+          <rect x="196" y="208" width="144" height="26" rx="5" transform="rotate(-0.6 268 221)" fill="#F8EEF4"/>
+          <rect x="368" y="208" width="144" height="26" rx="5" transform="rotate(0.5 440 221)" fill="#F8EEF4"/>
+          <rect x="540" y="208" width="144" height="26" rx="5" transform="rotate(-0.7 612 221)" fill="#F8EEF4"/>
+          <rect x="712" y="208" width="144" height="26" rx="5" transform="rotate(0.6 784 221)" fill="#F8EEF4"/>
+          <path d="M96 238 L96 266" marker-end="url(#s2dAr)"/>
+          <path d="M268 238 L268 266" marker-end="url(#s2dAr)"/>
+          <path d="M440 238 L440 266" marker-end="url(#s2dAr)"/>
+          <path d="M612 238 L612 266" marker-end="url(#s2dAr)"/>
+          <rect x="14" y="262" width="336" height="68" rx="6" transform="rotate(-0.3 182 296)" fill="url(#s2dHc)"/>
+          <rect x="358" y="262" width="164" height="68" rx="6" transform="rotate(0.4 440 296)" fill="url(#s2dHc)"/>
+          <rect x="530" y="262" width="164" height="68" rx="6" transform="rotate(-0.4 612 296)" fill="url(#s2dHc)"/>
+          <rect x="24" y="270" width="144" height="24" rx="4" fill="#FFFFFF"/>
+          <rect x="196" y="270" width="144" height="24" rx="4" fill="#FFFFFF"/>
+          <rect x="368" y="270" width="144" height="24" rx="4" fill="#FFFFFF"/>
+          <rect x="540" y="270" width="144" height="24" rx="4" fill="#FFFFFF"/>
+          <rect x="24" y="303" width="160" height="21" rx="4" fill="#FFFFFF" stroke="#FFFFFF"/>
+          <rect x="368" y="303" width="144" height="21" rx="4" fill="#FFFFFF" stroke="#FFFFFF"/>
+          <rect x="540" y="303" width="144" height="21" rx="4" fill="#FFFFFF" stroke="#FFFFFF"/>
+        </g>
+
+        <text class="s2dH" x="26" y="64">Weekly sales</text>
+        <text class="s2dH" x="26" y="80">(finance)</text>
+        <text class="s2dS" x="26" y="100">owner</text>
+        <text class="s2dL" x="26" y="116">Finance analytics</text>
+        <text class="s2dS" x="26" y="138">reviewer: CFO office</text>
+        <text class="s2dB" x="26" y="154">Draft</text>
+
+        <text class="s2dH" x="198" y="64">Weekly sales</text>
+        <text class="s2dH" x="198" y="80">(ops)</text>
+        <text class="s2dS" x="198" y="100">owner</text>
+        <text class="s2dL" x="198" y="116">Store Ops data</text>
+        <text class="s2dS" x="198" y="138">reviewer: Ops lead</text>
+        <text class="s2dS" x="198" y="154">Draft</text>
+
+        <text class="s2dH" x="370" y="64">Weekly sales</text>
+        <text class="s2dH" x="370" y="80">(ecom)</text>
+        <text class="s2dS" x="370" y="100">owner</text>
+        <text class="s2dL" x="370" y="116">Ecom engineering</text>
+        <text class="s2dS" x="370" y="138">reviewer: Ecom lead</text>
+        <text class="s2dS" x="370" y="154">Draft</text>
+
+        <text class="s2dH" x="542" y="64">Gross margin %</text>
+        <text class="s2dS" x="542" y="80">finance definition</text>
+        <text class="s2dS" x="542" y="100">owner</text>
+        <text class="s2dL" x="542" y="116">Finance analytics</text>
+        <text class="s2dS" x="542" y="138">reviewer: CFO office</text>
+        <text class="s2dS" x="542" y="154">Draft</text>
+
+        <text class="s2dH" x="714" y="64">Active member</text>
+        <text class="s2dS" x="714" y="80">loyalty definition</text>
+        <text class="s2dS" x="714" y="100">owner</text>
+        <text class="s2dL" x="714" y="116">Loyalty team</text>
+        <text class="s2dS" x="714" y="138">reviewer: none set</text>
+        <text class="s2dB" x="714" y="154">approved by default</text>
+
+        <text class="s2dS" x="32" y="225">weekly_sales_finance</text>
+        <text class="s2dS" x="204" y="225">weekly_sales_ops</text>
+        <text class="s2dS" x="376" y="225">weekly_sales_ecom</text>
+        <text class="s2dS" x="548" y="225">gross_margin_pct</text>
+        <text class="s2dS" x="720" y="225">active_members</text>
+
+        <text class="s2dS" x="32" y="286">net_sales</text>
+        <text class="s2dS" x="204" y="286">gross_sales</text>
+        <text class="s2dS" x="376" y="286">order_total</text>
+        <text class="s2dS" x="548" y="286">margin</text>
+        <text class="s2dL" x="30" y="318">mart.fct_sales_weekly</text>
+        <text class="s2dL" x="372" y="318">mart.fct_ecom_orders</text>
+        <text class="s2dL" x="544" y="318">mart.fct_margin</text>
+        <text class="s2dS" x="714" y="286">no mart column</text>
+        <text class="s2dS" x="714" y="302">bound yet</text>
+
+        <text class="s2dN" x="14" y="356">Constructed Ferngrove example. Middle row is metric.&lt;name&gt;.value. Lines are bindings, not lineage.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - two of the three weekly sales terms share one mart table; only column binding keeps them apart</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Write the term template once.</strong> Every term gets the same eight fields. A term that skips "bound columns" is a wiki entry; a term that skips "reviewer" is an opinion.</p>
+        <div class="prompt-box good"><span class="label">★ Step 1 · the term template</span>name:          the exact words people say, plus a qualifier if needed
+definition:    one or two sentences; what is included and excluded
+owner team:    the team accountable for the meaning (a team, never a person)
+steward:       who keeps it true week to week, and answers questions
+bound columns: every column that carries this meaning, schema.table.column
+reviewer:      who must approve before it is published
+status:        Draft / In Review / Published / Deprecated
+certified for: what it may be used for (board pack? store targets? neither?)</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the three weekly sales terms.</strong> Same words, three qualifiers, three owners. The qualifier is not decoration: it is what a dashboard tile will show next to the number.</p>
+        <div class="prompt-box good"><span class="label">★ Step 2 · three weekly sales terms</span>Weekly sales (finance)
+  definition:    net of VAT and net of ecom refunds; stores + ecom; by week
+  owner team:    Finance analytics
+  bound columns: metric.weekly_sales_finance.value
+                 mart.fct_sales_weekly.net_sales
+
+Weekly sales (ops)
+  definition:    gross incl. VAT; POS + ecom lines; by week
+  owner team:    Store Ops data
+  bound columns: metric.weekly_sales_ops.value
+                 mart.fct_sales_weekly.gross_sales
+
+Weekly sales (ecom)
+  definition:    ecom orders placed; order_total incl. delivery fee; by week
+  owner team:    Ecom engineering
+  bound columns: metric.weekly_sales_ecom.value
+                 mart.fct_ecom_orders.order_total</div>
+      </div>
+      <div class="step">
+        <p><strong>Add gross margin and active member.</strong> Two terms outside sales, so the glossary is not a sales dictionary. Notice that active member binds to only one column: that is honest, not incomplete.</p>
+        <div class="prompt-box good"><span class="label">★ Step 3 · two more terms</span>Gross margin %
+  definition:    write Finance analytics' own wording; ask, do not guess
+  owner team:    Finance analytics
+  bound columns: metric.gross_margin_pct.value
+                 mart.fct_margin.margin
+
+Active member
+  definition:    write the Loyalty team's own wording (which activity, which window)
+  owner team:    Loyalty team
+  bound columns: metric.active_members.value
+  note:          no mart column carries this yet; bind more when one exists</div>
+      </div>
+      <div class="step">
+        <p><strong>Set reviewers and status.</strong> Decide who signs each term, then check which term would slip through unsigned if you created it in a glossary with no reviewers.</p>
+        <div class="prompt-box good"><span class="label">★ Step 4 · reviewers and status (constructed)</span>term                     reviewer      status
+Weekly sales (finance)   CFO office    Draft until approved
+Weekly sales (ops)       Ops lead      Draft until approved
+Weekly sales (ecom)      Ecom lead     Draft until approved
+Gross margin %           CFO office    Draft until approved
+Active member            none set      approved by default
+
+Check: in OpenMetadata, a glossary with reviewers holds a new term as Draft
+until a reviewer approves; with no reviewers it is approved by default.
+Active member would publish unsigned. Fix: name a Loyalty reviewer now.</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the certification rule for the board-pack path.</strong> Certification means nothing without a written bar. Four lines are enough, and the last one is the one that matters.</p>
+        <div class="prompt-box good"><span class="label">★ Step 5 · glossary v1 + certification rule</span>An asset on the board-pack path may be certified only when it has:
+  1. an owner team recorded in the catalog
+  2. a description, with its glossary term bound at the column
+  3. a tier (the board-pack path is Tier 1)
+  4. every input recorded in the catalog, including manual exports
+
+Ferngrove, as found: 4 assets certified. After the drive: 20.
+Artifact: glossary v1 = the five terms above + this rule.</div>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <p><strong>Why line 4 earns its place.</strong> "Every input recorded in the catalog" sounds like paperwork. In session 4 it is the line that makes the board pack visible: certifying the path forces someone to write down the manual export edge, and on the bench the dashboards seen for the canon rename go from 14 of 20 to 19 of 20.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 3</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Take the number you traced last week</strong> and name its owner, steward and custodian separately. Mark any role you had to guess.</li>
+      <li><strong>Write one glossary term on the step 1 template</strong> for that number, with every bound column you can find. Count how many columns carry it.</li>
+      <li><strong>Find out who would approve it today.</strong> If your catalog has a glossary, check whether it has reviewers set, or whether new terms are approved by default.</li>
+      <li><strong>Answer the five ownership questions from Part 3</strong> for your own organisation in one line each, and note which shape, central or federated, the answers point to. Do not resolve it yet; bring the answers to session 6.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and session 2 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · Ferngrove's Finance analytics team owns fct_sales_weekly. What does the steward do that the owner does not?</p>
+      <button class="qopt" type="button">A · Decides whether a change to the meaning of net_sales goes ahead</button>
+      <button class="qopt" type="button">B · Keeps the definition and quality true day to day: writes the term, notices drift, answers usage questions, re-certifies after a change</button>
+      <button class="qopt" type="button">C · Runs the dbt model and the warehouse that builds the table</button>
+      <button class="qopt" type="button">D · Acts as the data protection officer for the table</button>
+      <p class="qwhy">The owner decides what the asset is for and signs off changes to its meaning; the custodian runs the system. The steward sits between them and keeps the meaning true week to week. Legal roles such as the DPO are a separate set, covered in Governance 101.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · In OpenMetadata, what happens to a new glossary term when the glossary has no reviewers?</p>
+      <button class="qopt" type="button">A · It stays in Draft until an admin publishes it</button>
+      <button class="qopt" type="button">B · It is rejected until a reviewer is added</button>
+      <button class="qopt" type="button">C · It moves to Deprecated after a waiting period</button>
+      <button class="qopt" type="button">D · It is approved by default</button>
+      <p class="qwhy">With reviewers, a new term starts an approval workflow and shows as Draft until a reviewer approves it. With no reviewers, terms are approved by default, which is why Ferngrove's Active member would publish unsigned unless a reviewer is named.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · What does each side of the central versus federated argument give up?</p>
+      <button class="qopt" type="button">A · Central gives up speed and local context, a queue; federated gives up consistency, fragmented definitions</button>
+      <button class="qopt" type="button">B · Central gives up consistency; federated gives up scale</button>
+      <button class="qopt" type="button">C · Nothing: data mesh has shown federated ownership is strictly better</button>
+      <button class="qopt" type="button">D · Nothing: the counterpoint showed central ownership is strictly better</button>
+      <p class="qwhy">Central keeps one definition per term and pays for it with a queue. Federated keeps scale and context near the data and pays for it with definitions that drift apart, like Ferngrove's three weekly sales. Neither essay settled which is better; your organisation's answers to the deciding questions do.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">DataHub documentation, ownership types</span><span class="note">Technical Owner, Business Owner, Data Steward, None, plus custom types; read 2026-11-16</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">OpenMetadata documentation, data ownership and glossary approval</span><span class="note">Team or multiple users as owner, team recommended; Draft until a reviewer approves, approved by default with no reviewers</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">DataHub documentation, business glossary</span><span class="note">Term groups and the lifecycle stages Draft, In Review, Rejected, Published, Deprecated, Archived</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">OpenMetadata documentation, tiers</span><span class="note">Tier 1 to Tier 5 as system classification tags; version 2.0.8 as read on 2026-11-16, re-check before relying on it</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Collate documentation, certification</span><span class="note">Gold, Silver and Bronze certification documented on the managed service's docs only; not confirmed on open-source OpenMetadata</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Z. Dehghani, Data Mesh Principles and Logical Architecture, martinfowler.com, 2020</span><span class="note">Domain-oriented decentralised ownership and federated computational governance, quoted</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">S. Allamaraju, The broken state of data (counterpoint), subbu.org, 2021</span><span class="note">The counterpoint, quoted; the recurring critiques of capacity and governance are reported</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Governance 101, session 5</span><span class="note">Linked for the legal roles and the DPO; not retaught here</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The Ferngrove terms, owners, reviewers and statuses</span><span class="note">Constructed for these pages; certified counts and uncertified shares come from the constructed bench graph</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 2 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Three roles</b><span>Owner decides what it is for, steward keeps the meaning true, custodian runs the system.</span></div>
+      <div class="cheat-item"><b>Owner = a team</b><span>OpenMetadata recommends team ownership; DataHub types each owner by role.</span></div>
+      <div class="cheat-item"><b>Bind at the column</b><span>One table can carry two definitions; net_sales and gross_sales need different terms.</span></div>
+      <div class="cheat-item"><b>Set reviewers on day one</b><span>No reviewers in OpenMetadata means new terms are approved by default.</span></div>
+      <div class="cheat-item"><b>Tier vs certified</b><span>A tier says how much it matters; certification says it meets a written bar.</span></div>
+      <div class="cheat-item"><b>Central vs federated</b><span>Central fails as a queue, federated as fragmented definitions. Unsettled: decide per organisation.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Your glossary says what each column means. It does not say where the column came from or what reads it. Session 3 draws the graph behind every dashboard: table versus column lineage, three ways to capture it (parsed, emitted, manual) and where each one lies, and Ferngrove's order-to-dashboard path written as one OpenLineage event pair.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 2 of 6 · learn-metadata-catalog-lineage-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="01-why-nobody-trusts-the-numbers.html">← Prev: Why nobody trusts the numbers</a> &nbsp;·&nbsp; <a href="03-lineage-the-graph-behind-the-dashboard.html">Next: Lineage: the graph behind every dashboard →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

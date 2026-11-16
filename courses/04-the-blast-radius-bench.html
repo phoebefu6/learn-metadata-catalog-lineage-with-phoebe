@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 4 of 6. A real graph walk over 108 constructed Ferngrove assets: pick a column and a change, and see what the catalog reports next to what truly breaks, rung by rung from no lineage to certified paths.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="The bench: blast radius before the change - learn metadata, catalog and lineage with phoebe">
+<meta property="og:description" content="Session 4 of 6. The rename that broke the board pack truly hits 39 assets. Parsed lineage shows 64 percent of them; table level adds 19 false alarms. Computed live in your browser.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-metadata-catalog-lineage-with-phoebe/courses/04-the-blast-radius-bench.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-metadata-catalog-lineage-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The bench: blast radius before the change - learn metadata, catalog and lineage with phoebe">
+<meta name="twitter:description" content="Session 4 of 6. What the catalog reports vs what truly breaks, computed live on a 108-asset graph.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-metadata-catalog-lineage-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 4 · The bench: blast radius before the change - learn metadata, catalog and lineage with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=2">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-metadata-catalog-lineage-with-phoebe</a> / Session 4 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Metadata, Catalog &amp; Lineage with Phoebe · Session 4 of 6</div>
+    <h1>The bench: <span class="accent">blast radius</span> before the change</h1>
+    <p class="sub">Before anyone renames a column, someone should be able to say what it will break and who to tell. Tonight that question gets a number. The bench walks a constructed graph of 108 Ferngrove assets for real in your browser, twice: once over every edge that truly exists, once over only the edges your catalog has captured. The gap between the two is the part of the damage you would find out about on Monday morning.</p>
+    <div class="chip-row">
+      <span class="chip level">🟠 Bench night</span>
+      <span class="chip audience">Data leads and governance owners</span>
+      <span class="chip audience">Data and analytics engineers</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · The walk, the ladder, two traps</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: a blast-radius report</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Sessions 1 to 3 gave Ferngrove owners, a glossary and a hand-drawn lineage graph. Tonight they are put to work on the change that started all of this: the POS upgrade that renamed <code>net_amount</code> in the raw line items and blanked the board pack. The bench answers one question per rung: of everything that truly breaks, how much does the catalog show you, how much does it hide, and how much does it cry wolf about?</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = do it yourself</span>
+    </div>
+
+    <div class="callout example">
+      <span class="ex-pill">Constructed Ferngrove example</span>
+      <p>The bench graph is constructed: 108 Ferngrove assets (14 raw tables, 14 staging, 7 intermediate, 14 marts, 12 metrics, 5 ML features and models, 6 exports, 2 notebooks, 34 dashboards) and 149 edges, each with its column-to-column pairs. Each edge also carries the way lineage could capture it: parsed SQL (106), emitted OpenLineage events (20), a manual entry (17), or nothing at all (6). That assignment is simulated and labelled on the widget. The walk itself is real.</p>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A blast-radius report for a proposed change, with the two numbers that matter side by side: what the catalog says will break, and what truly will. Plus the reading of the ladder that tells you which lineage investment closes which gap.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers blast radius as a graph walk</span>
+      <h2>Two walks over the same graph</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Blast radius is a breadth-first walk: start at the column you will change, follow every edge that reads it, then every edge that reads those, until nothing new is reached. Run it twice. The true walk follows every edge that exists. The reported walk follows only the edges your catalog captured, and only at column level where the capture carried column detail.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 312" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A breadth-first walk from the renamed column net_amount. Hop 1 reaches stg.pos_line_items, hop 2 int.sales_lines, hop 3 fct_sales_daily, hop 4 fct_sales_weekly, all captured and real. A dashed red edge from fct_sales_daily to the VAT extract is real but no tool recorded it, so it is missed. Dashed grey edges to int.baskets and fct_basket exist only at table level: those assets do not read the column, so reporting them is a false alarm.">
+        <defs>
+          <filter id="s4aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="13" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="s4aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#24121E" stroke-width="1.6" stroke-linecap="round"/></marker>
+          <marker id="s4aArR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#991B1B" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s4aH { font: 800 12px Inter, sans-serif; fill: #24121E; }
+          .s4aL { font: 600 12px Inter, sans-serif; fill: #24121E; }
+          .s4aS { font: 400 11px Inter, sans-serif; fill: #5E4A58; }
+          .s4aR { font: 800 11px Inter, sans-serif; fill: #991B1B; }
+          .s4aP { font: 700 11px Inter, sans-serif; fill: #3A062C; }
+          .s4aN { font: 400 12px Inter, sans-serif; fill: #5E4A58; }
+        </style>
+
+        <text class="s4aH" x="30" y="26">THE WALK FROM ONE RENAMED COLUMN</text>
+        <text class="s4aS" x="330" y="26">Constructed Ferngrove example, a slice of the 39 assets truly hit</text>
+
+        <g filter="url(#s4aSk)" fill="none" stroke="#24121E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="130" width="150" height="44" rx="8" transform="rotate(-0.8 105 152)" fill="#F2D58A"/>
+          <rect x="200" y="130" width="150" height="44" rx="8" transform="rotate(0.6 275 152)" fill="#F8EEF4"/>
+          <rect x="370" y="60" width="150" height="44" rx="8" transform="rotate(-0.5 445 82)" fill="#F8EEF4"/>
+          <rect x="370" y="200" width="150" height="44" rx="8" transform="rotate(0.7 445 222)" fill="#FFFFFF" stroke="#5E4A58" stroke-dasharray="6 5"/>
+          <rect x="540" y="60" width="150" height="44" rx="8" transform="rotate(0.5 615 82)" fill="#F8EEF4"/>
+          <rect x="540" y="200" width="150" height="44" rx="8" transform="rotate(-0.6 615 222)" fill="#FFFFFF" stroke="#5E4A58" stroke-dasharray="6 5"/>
+          <rect x="710" y="60" width="150" height="44" rx="8" transform="rotate(-0.5 785 82)" fill="#F8EEF4"/>
+          <rect x="710" y="130" width="150" height="44" rx="8" transform="rotate(0.8 785 152)" fill="#FEF2F2" stroke="#991B1B"/>
+          <path d="M183 152 L196 152" marker-end="url(#s4aAr)"/>
+          <path d="M352 140 C362 118 358 92 366 86" marker-end="url(#s4aAr)"/>
+          <path d="M523 82 L536 82" marker-end="url(#s4aAr)"/>
+          <path d="M693 82 L706 82" marker-end="url(#s4aAr)"/>
+          <path d="M693 98 C702 118 700 140 706 146" stroke="#991B1B" stroke-dasharray="5 4" marker-end="url(#s4aArR)"/>
+          <path d="M445 107 L445 196" stroke="#5E4A58" stroke-dasharray="5 4" marker-end="url(#s4aAr)"/>
+          <path d="M523 222 L536 222" stroke="#5E4A58" stroke-dasharray="5 4" marker-end="url(#s4aAr)"/>
+        </g>
+
+        <text class="s4aL" x="42" y="148">net_amount</text>
+        <text class="s4aS" x="42" y="165">renamed here</text>
+        <text class="s4aL" x="212" y="148">stg.pos_line_items</text>
+        <text class="s4aP" x="212" y="165">hit · seen</text>
+        <text class="s4aL" x="382" y="78">int.sales_lines</text>
+        <text class="s4aP" x="382" y="95">hit · seen</text>
+        <text class="s4aL" x="382" y="218">int.baskets</text>
+        <text class="s4aS" x="382" y="235">table level says hit</text>
+        <text class="s4aL" x="552" y="78">fct_sales_daily</text>
+        <text class="s4aP" x="552" y="95">hit · seen</text>
+        <text class="s4aL" x="552" y="218">fct_basket</text>
+        <text class="s4aS" x="552" y="235">false alarm</text>
+        <text class="s4aL" x="722" y="78">fct_sales_weekly</text>
+        <text class="s4aP" x="722" y="95">hit · seen</text>
+        <text class="s4aL" x="722" y="148">vat_extract</text>
+        <text class="s4aR" x="722" y="165">hit · missed</text>
+
+        <text class="s4aS" x="105" y="272" text-anchor="middle">the change</text>
+        <text class="s4aS" x="275" y="272" text-anchor="middle">hop 1</text>
+        <text class="s4aS" x="445" y="272" text-anchor="middle">hop 2</text>
+        <text class="s4aS" x="615" y="272" text-anchor="middle">hop 3</text>
+        <text class="s4aS" x="785" y="272" text-anchor="middle">hop 4</text>
+
+        <text class="s4aN" x="30" y="298">Solid: captured and real. Dashed red: real, but no tool recorded it. Dashed grey: only true at table level.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - two different errors on one walk: the red edge hides damage, the grey edges invent it</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>What the engine computes, and what it does not<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Computed for real, in your browser:</strong> two breadth-first walks over the 149 edges. The true walk follows every edge's column pairs. The reported walk follows only edges whose capture method is switched on, column by column where the capture carries column detail, and falls back to table level (every column of the next asset counts as hit) where it does not. Every tile on the bench is a count or a share of those two sets.</p>
+        <p><strong>Constructed, and labelled:</strong> the graph, the owners, the dates, and which capture method sees each edge. That last one is the simulated parameter: in a real warehouse you would measure it by comparing what your catalog shows with what your jobs actually read.</p>
+        <p><strong>Not modelled:</strong> how bad each hit is. A rename and a type change reach the same assets; the bench says how each kind fails (loudly or silently) but does not score severity. Joins are modelled as feeding the key column of the next table, which is how OpenLineage's INDIRECT join dependencies behave in practice.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Before the change, not during the incident<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The same walk is the first move in an incident: something broke, what did it reach? That use is taught in <a href="https://phoebefu6.github.io/learn-data-observability-with-phoebe/courses/b7-lineage-blast-radius.html">Data Observability, builder session 7: lineage and blast radius ↗</a>, and the response that follows in <a href="https://phoebefu6.github.io/learn-data-incident-response-with-phoebe/courses/b2-what-read-the-bad-data.html">Incident Response, responder session 2: what read the bad data ↗</a>.</p>
+        <p>Tonight is the other direction. Nothing has broken yet. Someone proposes a change, and the walk decides who must agree before it ships. The cheaper the walk, the more often people run it, and the fewer Monday mornings you have.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The walk most teams already have, and where it stops.</strong> dbt builds its dependency graph from <code>ref</code> and <code>source</code> calls, so a dbt project can already walk itself, model by model. Its own docs state the edges of that graph: column-level lineage "relies on SQL parsing", cannot parse Python models, and "doesn't reflect other usage like joins and filters". Everything past the last dbt model, the workbook, the notebook, the export, is outside the walk unless something else records it.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers the lineage ladder</span>
+      <h2>Six rungs, one change</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The ladder adds one investment per rung and keeps the change fixed: rename <code>raw.pos_line_items.net_amount</code>, which truly hits 39 assets, 20 dashboards and 14 consumer groups. Every number below is printed by the bench at that rung.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Six bars, one per rung, for the rename that truly hits 39 assets. R0 and R1: 0 seen, 39 missed. R2 parsed lineage: 25 seen, 14 missed, 9 false alarms. R3 plus emitted: 29 seen, 10 missed, 17 false alarms. R4 plus column level: 29 seen, 10 missed, 0 false. R5 certified paths: 35 seen, 4 missed, 0 false.">
+        <defs>
+          <filter id="s4bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="29" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s4bHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#991B1B" stroke-width="1.2" opacity=".6"/></pattern>
+        </defs>
+        <style>
+          .s4bH { font: 800 12px Inter, sans-serif; fill: #24121E; }
+          .s4bL { font: 600 12px Inter, sans-serif; fill: #24121E; }
+          .s4bS { font: 400 11px Inter, sans-serif; fill: #5E4A58; }
+          .s4bV { font: 700 11.5px Inter, sans-serif; fill: #3A062C; }
+          .s4bN { font: 400 12px Inter, sans-serif; fill: #5E4A58; }
+        </style>
+
+        <text class="s4bH" x="30" y="26">SEEN, MISSED AND FALSE ALARMS, RUNG BY RUNG</text>
+        <text class="s4bS" x="513" y="46" text-anchor="middle">true blast radius: 39</text>
+
+        <g filter="url(#s4bSk)" fill="none" stroke="#24121E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="260" y="59" width="253" height="22" rx="3" fill="url(#s4bHc)" stroke="#991B1B"/>
+          <rect x="260" y="99" width="253" height="22" rx="3" fill="url(#s4bHc)" stroke="#991B1B"/>
+          <rect x="260" y="139" width="162" height="22" rx="3" fill="#540A40"/>
+          <rect x="422" y="139" width="91" height="22" rx="3" fill="url(#s4bHc)" stroke="#991B1B"/>
+          <rect x="513" y="139" width="58" height="22" rx="3" fill="#FFFFFF" stroke="#5E4A58" stroke-dasharray="5 4"/>
+          <rect x="260" y="179" width="188" height="22" rx="3" fill="#540A40"/>
+          <rect x="448" y="179" width="65" height="22" rx="3" fill="url(#s4bHc)" stroke="#991B1B"/>
+          <rect x="513" y="179" width="110" height="22" rx="3" fill="#FFFFFF" stroke="#5E4A58" stroke-dasharray="5 4"/>
+          <rect x="260" y="219" width="188" height="22" rx="3" fill="#540A40"/>
+          <rect x="448" y="219" width="65" height="22" rx="3" fill="url(#s4bHc)" stroke="#991B1B"/>
+          <rect x="260" y="259" width="227" height="22" rx="3" fill="#540A40"/>
+          <rect x="487" y="259" width="26" height="22" rx="3" fill="url(#s4bHc)" stroke="#991B1B"/>
+          <path d="M513 52 L513 288" stroke="#3A062C" stroke-dasharray="3 4" stroke-width="1.4"/>
+        </g>
+
+        <text class="s4bL" x="245" y="74" text-anchor="end">R0 As found</text>
+        <text class="s4bL" x="245" y="114" text-anchor="end">R1 Owners assigned</text>
+        <text class="s4bL" x="245" y="154" text-anchor="end">R2 Parsed lineage</text>
+        <text class="s4bL" x="245" y="194" text-anchor="end">R3 + emitted lineage</text>
+        <text class="s4bL" x="245" y="234" text-anchor="end">R4 + column level</text>
+        <text class="s4bL" x="245" y="274" text-anchor="end">R5 Certified paths</text>
+
+        <text class="s4bV" x="650" y="74">0 seen · 39 missed</text>
+        <text class="s4bV" x="650" y="114">0 seen · 39 missed</text>
+        <text class="s4bV" x="650" y="154">25 seen · 14 missed · 9 false</text>
+        <text class="s4bV" x="650" y="194">29 seen · 10 missed · 17 false</text>
+        <text class="s4bV" x="650" y="234">29 seen · 10 missed · 0 false</text>
+        <text class="s4bV" x="650" y="274">35 seen · 4 missed · 0 false</text>
+
+        <text class="s4bN" x="30" y="314">Solid plum: hit and shown. Red hatch: hit, not shown. Dashed: shown, not hit. 6.5px per asset.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - coverage shrinks the red; column level erases the dashed; only certification reaches the board pack</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Reading the ladder, rung by rung<span class="mini">5 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <table class="clean">
+          <tr><th>Rung</th><th>Reported</th><th>Missed</th><th>False alarms</th><th>Seen</th><th>What changed</th></tr>
+          <tr><td>R0 As found</td><td>0</td><td>39</td><td>0</td><td>0%</td><td>No lineage at all. 79% of the true blast radius has no owner.</td></tr>
+          <tr><td>R1 Owners assigned</td><td>0</td><td>39</td><td>0</td><td>0%</td><td>Unowned falls to 10%. You know who to call, not what breaks.</td></tr>
+          <tr><td>R2 Parsed lineage</td><td>34</td><td>14</td><td>9</td><td>64%</td><td>SQL parsing finds the warehouse path; misses Spark jobs, exports, notebooks.</td></tr>
+          <tr><td>R3 + emitted lineage</td><td>46</td><td>10</td><td>17</td><td>74%</td><td>OpenLineage from the Spark promo job and the Airflow email adds 4; table level adds noise.</td></tr>
+          <tr><td>R4 + column level</td><td>29</td><td>10</td><td>0</td><td>74%</td><td>Every false alarm gone, no true hit lost.</td></tr>
+          <tr><td>R5 Certified paths</td><td>35</td><td>4</td><td>0</td><td>90%</td><td>Certifying a path forces someone to write its manual edges: the board pack appears. Uncertified share falls from 97% to 59%.</td></tr>
+        </table>
+        <p>Two readings that are easy to miss. First, R3 is <em>worse</em> than R2 on false alarms (17 against 9): more edges walked at table level means more assets that do not read the column get flagged. Second, R5 still misses 4: the VAT extract, two notebooks and the pricing dashboard fed by one of them. No tool and no person ever recorded those edges, and no rung on this ladder can see them.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Why certification is a lineage investment<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Certifying an asset usually means an owner signs that it is fit for a named use: the board pack, a regulator, a bonus calculation. On Ferngrove the certification rule includes one line most teams leave out: "every input of a certified asset is recorded in the catalog". That line is what turns the manual export into a documented edge, and it is why the board pack, invisible at R4, is visible at R5.</p>
+        <p>OpenMetadata's managed edition documents Gold, Silver and Bronze certification with criteria such as an owner, a description and a tier; DataHub separates the owner types that would sign. Neither makes "inputs recorded" a default criterion. It is a rule you write.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Emitted lineage exists because parsing cannot see code.</strong> OpenLineage's Spark integration listens to the job as it runs ("Column-level lineage for Spark is turned on by default and requires no additional work"), and the Airflow provider emits events per task. Neither depends on reading SQL text. That is why the R3 gain on Ferngrove comes entirely from a Spark job and an Airflow-sent email: the two assets whose code no parser reads.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers the two traps</span>
+      <h2>Two traps that fail in opposite directions</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Both traps keep the certified owners and paths of R5 and remove one thing. The first trusts parsed lineage only, the second trusts table level only. One reports too little, the other too much, and both look reasonable on a slide.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two trap panels. Trap 1, trust parsed lineage only: reports 25 of 39 truly hit, misses 14 including the board pack, raises no false alarms. Trap 2, trust table level only: reports 54 for a true 39, 19 false alarms, 8 owners paged when 6 are needed, misses only the 4 nobody recorded. Below, R5 for comparison: 35 reported, 4 missed, 0 false alarms.">
+        <defs>
+          <filter id="s4cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="53" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .s4cH { font: 800 12px Inter, sans-serif; fill: #24121E; }
+          .s4cR { font: 800 12px Inter, sans-serif; fill: #991B1B; }
+          .s4cL { font: 600 12px Inter, sans-serif; fill: #24121E; }
+          .s4cS { font: 400 11px Inter, sans-serif; fill: #5E4A58; }
+          .s4cB { font: 800 11px Inter, sans-serif; fill: #6A4A00; }
+          .s4cN { font: 400 12px Inter, sans-serif; fill: #5E4A58; }
+        </style>
+
+        <text class="s4cH" x="40" y="28">SAME CHANGE, TWO SHORTCUTS, OPPOSITE ERRORS</text>
+
+        <g filter="url(#s4cSk)" fill="none" stroke="#24121E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="48" width="390" height="180" rx="12" transform="rotate(-0.4 235 138)" fill="#FEF2F2" stroke="#FCA5A5"/>
+          <rect x="450" y="48" width="390" height="180" rx="12" transform="rotate(0.4 645 138)" fill="#FEF2F2" stroke="#FCA5A5"/>
+          <rect x="180" y="246" width="520" height="52" rx="10" transform="rotate(-0.3 440 272)" fill="#F2D58A"/>
+        </g>
+
+        <text class="s4cR" x="58" y="78">Trap 1 · trust parsed lineage only</text>
+        <text class="s4cL" x="58" y="106">reports 25 of the 39 truly hit</text>
+        <text class="s4cS" x="58" y="128">misses 14, the board pack among them</text>
+        <text class="s4cS" x="58" y="148">0 false alarms, so the report looks clean</text>
+        <text class="s4cS" x="58" y="168">the Spark job, the email, the workbook</text>
+        <text class="s4cS" x="58" y="186">are all outside what a parser reads</text>
+        <text class="s4cR" x="58" y="212">fails as silence where the damage is</text>
+
+        <text class="s4cR" x="468" y="78">Trap 2 · trust table level only</text>
+        <text class="s4cL" x="468" y="106">reports 54 for a true 39</text>
+        <text class="s4cS" x="468" y="128">19 false alarms</text>
+        <text class="s4cS" x="468" y="148">8 owners paged when 6 are needed</text>
+        <text class="s4cS" x="468" y="168">misses only the 4 nobody recorded</text>
+        <text class="s4cS" x="468" y="186">every change pages half the company</text>
+        <text class="s4cR" x="468" y="212">fails as noise people learn to ignore</text>
+
+        <text class="s4cB" x="200" y="268">R5 FOR COMPARISON</text>
+        <text class="s4cL" x="200" y="286">35 reported · 4 missed · 0 false alarms</text>
+
+        <text class="s4cN" x="40" y="320">Coverage is what finds the damage. Column level is what stops the noise. You need both.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - an under-report and an over-report both end the same way: the report stops being read</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Why table level over-reports, never under-reports<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Table-level lineage says "B reads A". Column-level says "B.x is computed from A.y". Every column edge implies a table edge, so a table-level walk reaches everything a column walk reaches, plus every asset that reads the table but not the column. It can only add assets. On the canon rename that is 19 extra, and a smaller change makes it worse: renaming the loyalty <code>tier</code> column truly hits 4 assets and table level reports 18.</p>
+        <p>Missing edges work the other way. A walk cannot follow an edge it does not have, so low coverage can only remove assets. That is why the two traps are separate levers on the bench, and why a vendor slide that says "we have lineage" answers neither question: lineage of which edges, at which grain?</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>When table level is the honest choice<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A freshness delay is a whole-table event: if the supplier deliveries table lands three hours late, every job that reads it runs late, whichever columns it reads, and table level is exactly right. Try "Delay the whole table" on <code>raw.supplier_deliveries</code>: R5 and the T2 trap print the same numbers, all 15 truly hit and no false alarms, because for a delay both walks already run at table level and column level has nothing to add. Match the grain of the walk to the grain of the change.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The parser's own fine print.</strong> DataHub's SQL lineage page lists where its column lineage stops: no column-level lineage for <code>MERGE INTO</code>, unreliable results around <code>UNNEST</code>, no multi-statement scripts, and <code>SELECT *</code> expansion that depends on the catalog already holding a correct schema. Each of those turns a column edge into a table edge, and each table edge is a possible false alarm.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>A blast-radius report for a proposed change</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">The bench below is the whole tool. Run the canon change up the ladder, try both traps, then propose your own change and write the report a reviewer would sign. Every number in the steps is what the bench prints; if yours differ, check the asset, the column and the change type first.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The blast-radius report as a one-page form with six rows: the change, truly hit versus shown, owners to notify, consumers to warn, what the graph cannot see, and the decision. Arrows show which bench tile fills each row.">
+        <defs>
+          <filter id="s4dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="61" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="s4dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#24121E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s4dH { font: 800 12px Inter, sans-serif; fill: #24121E; }
+          .s4dL { font: 600 12px Inter, sans-serif; fill: #24121E; }
+          .s4dS { font: 400 11px Inter, sans-serif; fill: #5E4A58; }
+          .s4dP { font: 800 11px Inter, sans-serif; fill: #3A062C; }
+          .s4dN { font: 400 12px Inter, sans-serif; fill: #5E4A58; }
+        </style>
+
+        <text class="s4dH" x="30" y="26">THE REPORT, AND WHERE EACH ROW COMES FROM</text>
+
+        <g filter="url(#s4dSk)" fill="none" stroke="#24121E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="400" height="228" rx="6" transform="rotate(-0.4 230 158)" fill="#FFFFFF"/>
+          <path d="M44 82 L416 82" stroke="#D6C8D1"/>
+          <path d="M44 118 L416 118" stroke="#D6C8D1"/>
+          <path d="M44 154 L416 154" stroke="#D6C8D1"/>
+          <path d="M44 190 L416 190" stroke="#D6C8D1"/>
+          <path d="M44 226 L416 226" stroke="#D6C8D1"/>
+          <rect x="560" y="52" width="290" height="30" rx="8" transform="rotate(0.5 705 67)" fill="#F8EEF4"/>
+          <rect x="560" y="94" width="290" height="30" rx="8" transform="rotate(-0.4 705 109)" fill="#F8EEF4"/>
+          <rect x="560" y="136" width="290" height="30" rx="8" transform="rotate(0.4 705 151)" fill="#F8EEF4"/>
+          <rect x="560" y="178" width="290" height="30" rx="8" transform="rotate(-0.5 705 193)" fill="#F2D58A"/>
+          <path d="M436 100 L554 69" marker-end="url(#s4dAr)"/>
+          <path d="M436 136 L554 109" marker-end="url(#s4dAr)"/>
+          <path d="M436 172 L554 151" marker-end="url(#s4dAr)"/>
+          <path d="M436 208 L554 193" marker-end="url(#s4dAr)"/>
+        </g>
+
+        <text class="s4dP" x="46" y="70">1 · CHANGE</text>
+        <text class="s4dS" x="150" y="70">rename raw.pos_line_items.net_amount</text>
+        <text class="s4dP" x="46" y="106">2 · HIT VS SHOWN</text>
+        <text class="s4dS" x="190" y="106">39 truly hit, 35 shown at R5</text>
+        <text class="s4dP" x="46" y="142">3 · OWNERS</text>
+        <text class="s4dS" x="150" y="142">6 teams sign off before merge</text>
+        <text class="s4dP" x="46" y="178">4 · CONSUMERS</text>
+        <text class="s4dS" x="170" y="178">13 of 14 groups warned</text>
+        <text class="s4dP" x="46" y="214">5 · UNSEEN</text>
+        <text class="s4dS" x="150" y="214">4 assets: ask, do not assume</text>
+        <text class="s4dP" x="46" y="252">6 · DECISION</text>
+        <text class="s4dS" x="150" y="252">ship with an alias, or hold</text>
+
+        <text class="s4dL" x="574" y="72">headline: reported vs truly hit</text>
+        <text class="s4dL" x="574" y="114">tile: owners the report notifies</text>
+        <text class="s4dL" x="574" y="156">tile: consumer groups warned</text>
+        <text class="s4dL" x="574" y="198">tile: hit but invisible</text>
+        <text class="s4dS" x="560" y="234">row 6 is yours: the bench never decides</text>
+
+        <text class="s4dN" x="30" y="292">Constructed Ferngrove example. A report a reviewer can sign in two minutes, with its blind spot written down.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - row 5 is the one most impact reports leave out, and the one that would have saved the board pack</figcaption>
+    </figure>
+
+    <div class="mcl-bench" data-rung="r0"></div>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Run the canon change up the ladder.</strong> The bench opens on the rename at R0. Click R0 to R5 in turn and fill the table. The headline shows reported against truly hit; the tiles show the rest.</p>
+        <div class="prompt-box good"><span class="label">★ Step 1 · the ladder, as the bench prints it</span>rung  reported  truly hit  missed  false  seen  dashboards shown
+R0        0        39        39      0     0%     0 of 20
+R1        0        39        39      0     0%     0 of 20
+R2       34        39        14      9    64%    13 of 20
+R3       46        39        10     17    74%    14 of 20
+R4       29        39        10      0    74%    14 of 20
+R5       35        39         4      0    90%    19 of 20</div>
+      </div>
+      <div class="step">
+        <p><strong>Pull both traps.</strong> Click the two red Trap buttons. Write one line each on how the report would fail in practice.</p>
+        <div class="prompt-box good"><span class="label">★ Step 2 · the traps</span>T1 trust parsed lineage only:  25 reported, 14 missed, 0 false alarms
+   -&gt; the board pack owners hear nothing. Silence where the damage is.
+T2 trust table level only:     54 reported,  4 missed, 19 false alarms
+   -&gt; 8 owners paged for a change that needs 6. Next time, nobody reads it.</div>
+      </div>
+      <div class="step">
+        <p><strong>Try a small change, where table level hurts most.</strong> Pick asset <code>loyalty_members</code> under Staging, column <code>tier</code>, change "Rename the column". Compare R2, R4 and T2.</p>
+        <div class="prompt-box good"><span class="label">★ Step 3 · rename stg.loyalty_members.tier</span>truly hit: 4
+R2 parsed, table level ......... reported 0   (the identity job is Spark: no SQL to parse)
+R4 + emitted, column level ..... reported 3, missed 1
+T2 table level only ............ reported 18, false alarms 14</div>
+      </div>
+      <div class="step">
+        <p><strong>Try a whole-table delay, where emitted lineage matters most.</strong> Pick <code>supplier_deliveries</code> under Raw tables, change "Delay the whole table".</p>
+        <div class="prompt-box good"><span class="label">★ Step 4 · delay raw.supplier_deliveries</span>truly hit: 15
+R2 parsed only ................. reported 1,  seen 7%
+R3 + emitted ................... reported 13, seen 87%
+R5 certified paths ............. reported 15, seen 100%
+The supplier pipeline runs in Spark. A parser sees one staging table and stops.</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the report for a change of your own.</strong> Pick any asset, column and change type, set the rung that matches your organisation honestly, and fill the six rows. Open "Who to tell" at the bottom of the bench for the owner list and the reason each missed asset was missed.</p>
+        <div class="prompt-box good"><span class="label">★ Step 5 · blast-radius report template</span>1. Change:        &lt;asset.column&gt;, &lt;rename | drop | type | meaning | delay&gt;
+2. Hit vs shown:  &lt;N&gt; truly hit (bench), &lt;M&gt; shown at our rung &lt;Rx&gt;
+3. Owners:        &lt;teams&gt; sign off before merge
+4. Consumers:     &lt;groups&gt; warned, by &lt;channel&gt;, &lt;date&gt;
+5. Unseen:        &lt;K&gt; assets the graph cannot see; named owners asked directly:
+                  &lt;who&gt;, &lt;when&gt;, &lt;answer&gt;
+6. Decision:      ship | ship with a compatibility alias for one release | hold</div>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <p><strong>Row 5 is the one that matters.</strong> A report that lists only what the graph shows is the R4 report for the board-pack rename: 29 assets, zero false alarms, and confidently wrong about the one dashboard the board reads. Writing down "4 assets we cannot see, here is who we asked" is what turns a lineage graph into a change process.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 5</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Place your own organisation on the ladder.</strong> Which rung are you honestly on: no lineage, parsed only, parsed plus emitted, column level, certified paths? Write the evidence for the rung, not the aspiration.</li>
+      <li><strong>Find one dark edge.</strong> A notebook, a spreadsheet export, a scheduled email, anything that reads a warehouse table and is recorded nowhere. Write down who would know it exists.</li>
+      <li><strong>Run the semantic change.</strong> On the bench, pick <code>weekly_sales_finance</code> under Metrics, change "Change what it means". At R2 the catalog shows 3 of the 5 assets truly hit. Name the 2 it misses and the capture method each would need.</li>
+      <li><strong>Write one real blast-radius report</strong> with the template from step 5, for a change someone on your team has actually proposed. Bring it to session 5: it becomes the test case for scoring two catalog tools.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and session 4 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">1 · Adding emitted lineage (R2 to R3) lowers missed assets from 14 to 10 but raises false alarms from 9 to 17. Why?</p>
+      <button class="qopt" type="button">A · Emitted lineage is less accurate than parsed lineage</button>
+      <button class="qopt" type="button">B · OpenLineage events duplicate edges the parser already found</button>
+      <button class="qopt" type="button">C · The bench counts emitted edges twice</button>
+      <button class="qopt" type="button">D · Both rungs walk at table level, so more captured edges also reach more assets that read the table but not the column</button>
+      <p class="qwhy">A table-level walk over more edges reaches more assets, true and false alike. The fix is not less lineage; it is column level, which at R4 removes every false alarm while keeping all 29 true hits.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · Which trap under-reports the blast radius, and by how much on the canon rename?</p>
+      <button class="qopt" type="button">A · Trust parsed lineage only: it shows 25 of 39 and misses 14, the board pack among them</button>
+      <button class="qopt" type="button">B · Trust table level only: it shows 54 of 39</button>
+      <button class="qopt" type="button">C · Both under-report by the same amount</button>
+      <button class="qopt" type="button">D · Neither; traps only add false alarms</button>
+      <p class="qwhy">Missing edges can only remove assets from the walk, so low coverage under-reports. Table level can only add assets, so it over-reports. The two levers fail in opposite directions, which is why one headline "lineage coverage" number cannot tell you which problem you have.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">3 · At R5, with every capture method on and certified paths, 4 assets are still missed. What are they?</p>
+      <button class="qopt" type="button">A · Assets owned by nobody</button>
+      <button class="qopt" type="button">B · Dashboards built on extracts the BI connector cannot parse</button>
+      <button class="qopt" type="button">C · Assets reached only through dark edges: two notebooks, the VAT extract, and the dashboard fed by one notebook, which no tool and no person ever recorded</button>
+      <button class="qopt" type="button">D · A rounding artefact in the share</button>
+      <p class="qwhy">Extract-based dashboards are manual edges, and certification at R5 records them. Dark edges have no capture method at all, so no rung reaches them. The only defence is row 5 of the report: name what the graph cannot see and ask its likely owners directly.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The blast-radius bench</span><span class="note">Breadth-first walks computed live over the constructed Ferngrove graph; a Python reference reproduces every number (269,299 values across 12,000 scenarios agree)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">OpenLineage column lineage facet and Spark integration</span><span class="note">DIRECT and INDIRECT dependencies, Spark column lineage on by default; read 2026-11-16</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">dbt documentation, column-level lineage and ref</span><span class="note">Parse-based, no Python models, select lists only; read 2026-11-16</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">DataHub documentation, SQL parsing limits</span><span class="note">MERGE INTO, UNNEST, multi-statement SQL, SELECT * schema dependence; read 2026-11-16</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Certification criteria</span><span class="note">Gold, Silver, Bronze documented in Collate's docs for managed OpenMetadata; the "inputs recorded" criterion is Ferngrove's own rule, not a product default</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 4 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Blast radius = two walks</b><span>True (every edge, column level) vs reported (captured edges only). Report both.</span></div>
+      <div class="cheat-item"><b>Coverage misses, table level cries wolf</b><span>Missing edges remove assets; table-level edges add them. Opposite errors.</span></div>
+      <div class="cheat-item"><b>The ladder on the canon rename</b><span>Seen 0, 0, 64, 74, 74, 90 percent. False alarms 0, 0, 9, 17, 0, 0.</span></div>
+      <div class="cheat-item"><b>Emitted closes code gaps</b><span>Spark and Airflow jobs are invisible to a SQL parser. OpenLineage sees them run.</span></div>
+      <div class="cheat-item"><b>Certify = record the inputs</b><span>A certification rule that demands inputs recorded is what found the board pack.</span></div>
+      <div class="cheat-item"><b>Write the unseen row</b><span>Name what the graph cannot see, and who you asked. 4 assets at R5.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>You know what each rung buys. Session 5 asks which tool gets you there: OpenMetadata and DataHub side by side, their architectures, how each captures parsed, emitted and manual lineage, and when a managed or commercial catalog is the better trade. Bring tonight's report; it is the test case.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 4 of 6 · learn-metadata-catalog-lineage-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="03-lineage-the-graph-behind-the-dashboard.html">← Prev: Lineage: the graph behind every dashboard</a> &nbsp;·&nbsp; <a href="05-openmetadata-vs-datahub.html">Next: Open tools: OpenMetadata vs DataHub, and when to buy →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/mcl-sample.js?v=1"></script>
+<script src="../assets/mcl-live.js?v=2"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>
